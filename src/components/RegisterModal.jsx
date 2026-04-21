@@ -1,0 +1,189 @@
+import { useState, useEffect } from 'react'
+
+export default function RegisterModal({ categories, onClose, onSubmit }) {
+  const [form, setForm] = useState({
+    type: 'lost',
+    title: '',
+    category: '기타',
+    location: '',
+    date: new Date().toISOString().split('T')[0],
+    description: '',
+    contact: '',
+  })
+  const [imageFile, setImageFile] = useState(null)
+  const [imagePreview, setImagePreview] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
+
+  useEffect(() => {
+    return () => { if (imagePreview) URL.revokeObjectURL(imagePreview) }
+  }, [imagePreview])
+
+  const set = (field, value) => {
+    setForm(prev => ({ ...prev, [field]: value }))
+    if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }))
+  }
+
+  const handleImage = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+    setImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
+  const validate = () => {
+    const errs = {}
+    if (!form.title.trim()) errs.title = '물품명을 입력해주세요'
+    if (!form.location.trim()) errs.location = '장소를 입력해주세요'
+    if (!form.date) errs.date = '날짜를 선택해주세요'
+    if (!form.contact.trim()) errs.contact = '연락처를 입력해주세요'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!validate()) return
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      await onSubmit({ ...form, imageFile })
+    } catch (err) {
+      console.error('등록 실패:', err)
+      setSubmitError(err?.message ?? '등록 중 오류가 발생했습니다. 다시 시도해주세요.')
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>분실물 등록하기</h2>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="modal-body">
+            <div className="form-group">
+              <label className="form-label">유형 *</label>
+              <div className="type-selector">
+                <button
+                  type="button"
+                  className={`type-option ${form.type === 'lost' ? 'active lost' : ''}`}
+                  onClick={() => set('type', 'lost')}
+                >
+                  <span>😢</span>
+                  <span>분실물</span>
+                  <small>내가 잃어버렸어요</small>
+                </button>
+                <button
+                  type="button"
+                  className={`type-option ${form.type === 'found' ? 'active found' : ''}`}
+                  onClick={() => set('type', 'found')}
+                >
+                  <span>🙌</span>
+                  <span>습득물</span>
+                  <small>내가 주웠어요</small>
+                </button>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">물품명 *</label>
+              <input
+                className={`form-input ${errors.title ? 'error' : ''}`}
+                type="text"
+                placeholder="예: 검정 우산, 에어팟 케이스"
+                value={form.title}
+                onChange={e => set('title', e.target.value)}
+              />
+              {errors.title && <span className="form-error">{errors.title}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">카테고리</label>
+              <select
+                className="form-select"
+                value={form.category}
+                onChange={e => set('category', e.target.value)}
+              >
+                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">장소 *</label>
+                <input
+                  className={`form-input ${errors.location ? 'error' : ''}`}
+                  type="text"
+                  placeholder="예: 3층 복도, 도서관"
+                  value={form.location}
+                  onChange={e => set('location', e.target.value)}
+                />
+                {errors.location && <span className="form-error">{errors.location}</span>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">날짜 *</label>
+                <input
+                  className={`form-input ${errors.date ? 'error' : ''}`}
+                  type="date"
+                  value={form.date}
+                  onChange={e => set('date', e.target.value)}
+                />
+                {errors.date && <span className="form-error">{errors.date}</span>}
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">상세 설명</label>
+              <textarea
+                className="form-textarea"
+                rows={3}
+                placeholder="색상, 특징, 브랜드 등 자세히 적어주세요"
+                value={form.description}
+                onChange={e => set('description', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">연락처 *</label>
+              <input
+                className={`form-input ${errors.contact ? 'error' : ''}`}
+                type="text"
+                placeholder="예: 2학년 3반 홍길동, 010-0000-0000"
+                value={form.contact}
+                onChange={e => set('contact', e.target.value)}
+              />
+              {errors.contact && <span className="form-error">{errors.contact}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">사진 (선택)</label>
+              <input type="file" accept="image/*" onChange={handleImage} className="form-file" />
+              {imagePreview && (
+                <div className="image-preview">
+                  <img src={imagePreview} alt="미리보기" />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {submitError && (
+            <div className="submit-error">{submitError}</div>
+          )}
+          <div className="modal-footer">
+            <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
+              취소
+            </button>
+            <button type="submit" className="btn-primary" disabled={submitting}>
+              {submitting ? '등록 중...' : '등록하기'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

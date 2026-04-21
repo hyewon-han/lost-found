@@ -211,6 +211,12 @@ export default function App() {
           onDelete={deleteItem}
         />
       )}
+
+      <footer className="footer">
+        <span className="footer-name">lost-found v1.1</span>
+        <span className="footer-divider">·</span>
+        <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">hw1635@inchang.hs.kr</a>
+      </footer>
     </div>
   )
 }

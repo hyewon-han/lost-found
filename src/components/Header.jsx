@@ -1,4 +1,4 @@
-export default function Header({ onRegister }) {
+export default function Header({ onRegister, user, onLogout }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -9,10 +9,20 @@ export default function Header({ onRegister }) {
             <p className="header-subtitle">인창고등학교</p>
           </div>
         </div>
-        <button className="btn-register" onClick={onRegister}>
-          + 분실물 등록
-        </button>
+        <div className="header-actions">
+          {user && (
+            <div className="header-user">
+              <span className="header-user-email">{user.email}</span>
+              <button className="btn-logout" onClick={onLogout}>
+                로그아웃
+              </button>
+              <button className="btn-register" onClick={onRegister}>
+                + 분실물 등록
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
-  )
+  );
 }

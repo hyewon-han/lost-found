@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "./firebase";
+import LoginScreen from "./components/LoginScreen";
 import {
   collection,
   addDoc,
-  updateDoc,
   deleteDoc,
   doc,
   onSnapshot,
@@ -33,6 +35,8 @@ export const CATEGORIES = [
 ];
 
 export default function App() {
+  const [user, setUser] = useState(undefined);
+  const [authError, setAuthError] = useState("");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showRegister, setShowRegister] = useState(false);
@@ -41,6 +45,18 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("active");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (u) => {
+      if (u && !u.email.endsWith("@inchang.hs.kr")) {
+        signOut(auth);
+        setUser(null);
+        setAuthError("인창고등학교 계정(@inchang.hs.kr)으로만 로그인할 수 있습니다.");
+      } else {
+        setUser(u ?? null);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"));
@@ -77,6 +93,7 @@ export default function App() {
       image,
       imagePath,
       resolved: false,
+      authorEmail: user.email,
       createdAt: serverTimestamp(),
     });
     setShowRegister(false);
@@ -84,8 +101,7 @@ export default function App() {
   };
 
   const resolveItem = async (id) => {
-    await updateDoc(doc(db, "lostItems", id), { resolved: true });
-    setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null));
+    await deleteItem(id);
   };
 
   const deleteItem = async (id) => {
@@ -123,9 +139,16 @@ export default function App() {
     resolved: items.filter((i) => i.resolved).length,
   };
 
+  if (user === undefined) return <div className="loading-state"><div className="spinner" /></div>;
+  if (!user) return <LoginScreen onError={setAuthError} errorMessage={authError} />;
+
   return (
     <div className="app">
-      <Header onRegister={() => setShowRegister(true)} />
+      <Header
+        onRegister={() => setShowRegister(true)}
+        user={user}
+        onLogout={() => signOut(auth)}
+      />
 
       <main className="main">
         <div className="stats">
@@ -252,6 +275,7 @@ export default function App() {
           onClose={() => setSelectedItem(null)}
           onResolve={resolveItem}
           onDelete={deleteItem}
+          currentUserEmail={user.email}
         />
       )}
 

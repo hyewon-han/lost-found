@@ -4,8 +4,9 @@ const CATEGORY_ICONS = {
   '문구류': '✏️', '스포츠용품': '⚽', '기타': '📦'
 }
 
-export default function DetailModal({ item, onClose, onResolve, onDelete }) {
-  const { id, type, title, category, location, date, description, contact, image, resolved } = item
+export default function DetailModal({ item, onClose, onResolve, onDelete, currentUserEmail }) {
+  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail } = item
+  const isAuthor = authorEmail && authorEmail === currentUserEmail
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -52,6 +53,13 @@ export default function DetailModal({ item, onClose, onResolve, onDelete }) {
               <span className="info-label">연락처</span>
               <span className="info-value">{contact}</span>
             </div>
+            {authorEmail && (
+              <div className="detail-info-item">
+                <span className="info-icon">👤</span>
+                <span className="info-label">작성자</span>
+                <span className="info-value">{authorEmail}</span>
+              </div>
+            )}
           </div>
 
           {description && (
@@ -63,10 +71,10 @@ export default function DetailModal({ item, onClose, onResolve, onDelete }) {
         </div>
 
         <div className="modal-footer">
-          <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>
+          {isAuthor && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
           <div style={{ flex: 1 }} />
           <button className="btn-secondary" onClick={onClose}>닫기</button>
-          {!resolved && (
+          {isAuthor && !resolved && (
             <button className="btn-success" onClick={() => onResolve(id)}>
               찾았어요! ✓
             </button>

@@ -54,6 +54,107 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-user-email {
+  font-size: 13px;
+  opacity: 0.85;
+  color: white;
+}
+.btn-logout {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-logout:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* === Login === */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+}
+.login-card {
+  background: white;
+  border-radius: 16px;
+  padding: 48px 40px;
+  text-align: center;
+  width: 360px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+.login-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+.login-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 4px;
+}
+.login-subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 24px;
+}
+.login-desc {
+  font-size: 14px;
+  color: #475569;
+  margin: 0 0 20px;
+}
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.btn-google:hover {
+  background: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.login-error {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #dc2626;
+}
+.login-notice {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
 /* === Main === */
 .main {
   max-width: 1200px;
@@ -522,7 +623,7 @@
   border-top: 1px solid #e2e8f0;
   display: flex;
   gap: 8px;
-  align-items: center;
+  justify-content: center;
 }
 
 /* === Register Form === */

@@ -5,7 +5,7 @@ const CATEGORY_ICONS = {
 }
 
 export default function ItemCard({ item, onClick }) {
-  const { type, title, category, location, date, description, image, resolved } = item
+  const { type, title, category, location, date, description, image, resolved, authorEmail } = item
 
   return (
     <div className={`item-card ${resolved ? 'resolved' : ''}`} onClick={onClick}>
@@ -30,6 +30,7 @@ export default function ItemCard({ item, onClick }) {
           <span>📅 {date}</span>
         </div>
         <p className="card-description">{description}</p>
+        {authorEmail && <p className="card-author">👤 {authorEmail}</p>}
       </div>
     </div>
   )

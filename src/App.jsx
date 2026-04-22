@@ -23,6 +23,7 @@ import Header from "./components/Header";
 import ItemCard from "./components/ItemCard";
 import RegisterModal from "./components/RegisterModal";
 import DetailModal from "./components/DetailModal";
+import { resizeImage } from "./utils/resizeImage";
 import "./App.css";
 
 export const CATEGORIES = [
@@ -83,9 +84,10 @@ export default function App() {
     let image = null;
     let imagePath = null;
     if (imageFile) {
-      imagePath = `items/${Date.now()}_${imageFile.name}`;
+      const resized = await resizeImage(imageFile);
+      imagePath = `items/${Date.now()}_${resized.name}`;
       const storageRef = ref(storage, imagePath);
-      await uploadBytes(storageRef, imageFile);
+      await uploadBytes(storageRef, resized);
       image = await getDownloadURL(storageRef);
     }
     await addDoc(collection(db, "lostItems"), {

@@ -853,26 +853,135 @@
 
 /* === Responsive === */
 @media (max-width: 640px) {
-  .stats {
-    padding: 12px 16px;
-  }
-  .stat-num {
-    font-size: 20px;
-  }
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-  .filter-controls {
+  /* Header */
+  .header-inner {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 0;
   }
-  .search-input {
-    min-width: unset;
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .header-user {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .header-user-email {
+    font-size: 12px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .header-title {
     font-size: 18px;
   }
   .header-subtitle {
     display: none;
+  }
+  .btn-register,
+  .btn-logout {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  /* Stats */
+  .stats {
+    padding: 12px 8px;
+    gap: 0;
+  }
+  .stat-num {
+    font-size: 20px;
+  }
+  .stat-label {
+    font-size: 10px;
+    text-align: center;
+  }
+  .stat-divider {
+    height: 32px;
+    margin: 0 4px;
+  }
+
+  /* Filters */
+  .filter-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 2px;
+  }
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 14px;
+  }
+  .filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .status-toggle {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .toggle-btn {
+    flex: 1;
+    text-align: center;
+  }
+  .filter-select {
+    width: 100%;
+  }
+  .search-input {
+    min-width: unset;
+    width: 100%;
+  }
+
+  /* Item Grid */
+  .item-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .modal,
+  .modal-detail {
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    max-height: 92vh;
+  }
+  .modal-footer {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .modal-footer .btn-primary,
+  .modal-footer .btn-secondary,
+  .modal-footer .btn-success,
+  .modal-footer .btn-danger {
+    flex: 1;
+    min-width: 0;
+  }
+  .modal-body {
+    padding: 16px;
+  }
+
+  /* Form */
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Login */
+  .login-card {
+    width: 100%;
+    margin: 16px;
+    padding: 36px 24px;
+  }
+
+  /* Footer */
+  .footer {
+    font-size: 12px;
+    padding: 16px;
   }
 }

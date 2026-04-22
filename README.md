@@ -13,13 +13,13 @@
 
 ## 기술 스택
 
-| 분류 | 기술 |
-|------|------|
-| 프레임워크 | React 18 + Vite |
-| 데이터베이스 | Firebase Firestore |
-| 파일 저장 | Firebase Storage |
-| 인증 | Firebase Authentication (Google) |
-| 스타일 | CSS (Noto Sans KR) |
+| 분류         | 기술                             |
+| ------------ | -------------------------------- |
+| 프레임워크   | React 18 + Vite                  |
+| 데이터베이스 | Firebase Firestore               |
+| 파일 저장    | Firebase Storage                 |
+| 인증         | Firebase Authentication (Google) |
+| 스타일       | CSS (Noto Sans KR)               |
 
 ## 시작하기
 
@@ -57,12 +57,10 @@ Firebase 콘솔에서 아래 항목을 활성화해야 합니다.
 npm run dev
 ```
 
-`http://127.0.0.1:5500` 에서 실행됩니다.
-
 ## 카테고리
 
 전자기기 · 가방/지갑 · 의류 · 문구류 · 스포츠용품 · 기타
 
 ---
 
-Copyright ⓒ CMASS All Rights Reserved
+Copyright ⓒ hyewon_han All Rights Reserved

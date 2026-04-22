@@ -1,97 +1,127 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
 import {
-  collection, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, query, orderBy, serverTimestamp
-} from 'firebase/firestore'
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage'
-import { db, storage } from './firebase'
-import Header from './components/Header'
-import ItemCard from './components/ItemCard'
-import RegisterModal from './components/RegisterModal'
-import DetailModal from './components/DetailModal'
-import './App.css'
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp,
+} from "firebase/firestore";
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+} from "firebase/storage";
+import { db, storage } from "./firebase";
+import Header from "./components/Header";
+import ItemCard from "./components/ItemCard";
+import RegisterModal from "./components/RegisterModal";
+import DetailModal from "./components/DetailModal";
+import "./App.css";
 
-export const CATEGORIES = ['전자기기', '가방/지갑', '의류', '문구류', '스포츠용품', '기타']
+export const CATEGORIES = [
+  "전자기기",
+  "가방/지갑",
+  "의류",
+  "문구류",
+  "스포츠용품",
+  "기타",
+];
 
 export default function App() {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [showRegister, setShowRegister] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [categoryFilter, setCategoryFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('active')
-  const [search, setSearch] = useState('')
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showRegister, setShowRegister] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const q = query(collection(db, 'lostItems'), orderBy('createdAt', 'desc'))
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(docSnap => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-        createdAt: docSnap.data().createdAt?.toDate?.()?.toISOString() ?? new Date().toISOString()
-      }))
-      setItems(data)
-      setLoading(false)
-    }, () => setLoading(false))
-    return unsubscribe
-  }, [])
+    const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const data = snapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data(),
+          createdAt:
+            docSnap.data().createdAt?.toDate?.()?.toISOString() ??
+            new Date().toISOString(),
+        }));
+        setItems(data);
+        setLoading(false);
+      },
+      () => setLoading(false),
+    );
+    return unsubscribe;
+  }, []);
 
   const addItem = async (formData) => {
-    const { imageFile, ...data } = formData
-    let image = null
-    let imagePath = null
+    const { imageFile, ...data } = formData;
+    let image = null;
+    let imagePath = null;
     if (imageFile) {
-      imagePath = `items/${Date.now()}_${imageFile.name}`
-      const storageRef = ref(storage, imagePath)
-      await uploadBytes(storageRef, imageFile)
-      image = await getDownloadURL(storageRef)
+      imagePath = `items/${Date.now()}_${imageFile.name}`;
+      const storageRef = ref(storage, imagePath);
+      await uploadBytes(storageRef, imageFile);
+      image = await getDownloadURL(storageRef);
     }
-    await addDoc(collection(db, 'lostItems'), {
+    await addDoc(collection(db, "lostItems"), {
       ...data,
       image,
       imagePath,
       resolved: false,
-      createdAt: serverTimestamp()
-    })
-    setShowRegister(false)
-    return null
-  }
+      createdAt: serverTimestamp(),
+    });
+    setShowRegister(false);
+    return null;
+  };
 
   const resolveItem = async (id) => {
-    await updateDoc(doc(db, 'lostItems', id), { resolved: true })
-    setSelectedItem(prev => prev ? { ...prev, resolved: true } : null)
-  }
+    await updateDoc(doc(db, "lostItems", id), { resolved: true });
+    setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null));
+  };
 
   const deleteItem = async (id) => {
-    const item = items.find(i => i.id === id)
+    const item = items.find((i) => i.id === id);
     if (item?.imagePath) {
-      try { await deleteObject(ref(storage, item.imagePath)) } catch {}
+      try {
+        await deleteObject(ref(storage, item.imagePath));
+      } catch {}
     }
-    await deleteDoc(doc(db, 'lostItems', id))
-    setSelectedItem(null)
-  }
+    await deleteDoc(doc(db, "lostItems", id));
+    setSelectedItem(null);
+  };
 
-  const filteredItems = items.filter(item => {
-    if (typeFilter !== 'all' && item.type !== typeFilter) return false
-    if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
-    if (statusFilter === 'active' && item.resolved) return false
-    if (statusFilter === 'resolved' && !item.resolved) return false
+  const filteredItems = items.filter((item) => {
+    if (typeFilter !== "all" && item.type !== typeFilter) return false;
+    if (categoryFilter !== "all" && item.category !== categoryFilter)
+      return false;
+    if (statusFilter === "active" && item.resolved) return false;
+    if (statusFilter === "resolved" && !item.resolved) return false;
     if (search.trim()) {
-      const q = search.toLowerCase()
-      return item.title.toLowerCase().includes(q) ||
+      const q = search.toLowerCase();
+      return (
+        item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.location.toLowerCase().includes(q)
+      );
     }
-    return true
-  })
+    return true;
+  });
 
   const stats = {
     total: items.length,
-    lost: items.filter(i => i.type === 'lost' && !i.resolved).length,
-    found: items.filter(i => i.type === 'found' && !i.resolved).length,
-    resolved: items.filter(i => i.resolved).length
-  }
+    lost: items.filter((i) => i.type === "lost" && !i.resolved).length,
+    found: items.filter((i) => i.type === "found" && !i.resolved).length,
+    resolved: items.filter((i) => i.resolved).length,
+  };
 
   return (
     <div className="app">
@@ -123,13 +153,13 @@ export default function App() {
         <div className="filters">
           <div className="filter-tabs">
             {[
-              { value: 'all', label: '전체' },
-              { value: 'lost', label: '분실물' },
-              { value: 'found', label: '습득물' }
+              { value: "all", label: "전체" },
+              { value: "lost", label: "분실물" },
+              { value: "found", label: "습득물" },
             ].map(({ value, label }) => (
               <button
                 key={value}
-                className={`tab-btn ${typeFilter === value ? 'active' : ''}`}
+                className={`tab-btn ${typeFilter === value ? "active" : ""}`}
                 onClick={() => setTypeFilter(value)}
               >
                 {label}
@@ -140,21 +170,25 @@ export default function App() {
             <select
               className="filter-select"
               value={categoryFilter}
-              onChange={e => setCategoryFilter(e.target.value)}
+              onChange={(e) => setCategoryFilter(e.target.value)}
             >
               <option value="all">모든 카테고리</option>
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
 
             <div className="status-toggle">
               {[
-                { value: 'active', label: '진행 중' },
-                { value: 'all', label: '전체' },
-                { value: 'resolved', label: '해결됨' }
+                { value: "active", label: "진행 중" },
+                { value: "all", label: "전체" },
+                { value: "resolved", label: "해결됨" },
               ].map(({ value, label }) => (
                 <button
                   key={value}
-                  className={`toggle-btn ${statusFilter === value ? 'active' : ''}`}
+                  className={`toggle-btn ${statusFilter === value ? "active" : ""}`}
                   onClick={() => setStatusFilter(value)}
                 >
                   {label}
@@ -167,7 +201,7 @@ export default function App() {
               type="text"
               placeholder="물품명, 장소로 검색..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
@@ -179,16 +213,25 @@ export default function App() {
           </div>
         ) : filteredItems.length > 0 ? (
           <div className="item-grid">
-            {filteredItems.map(item => (
-              <ItemCard key={item.id} item={item} onClick={() => setSelectedItem(item)} />
+            {filteredItems.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                onClick={() => setSelectedItem(item)}
+              />
             ))}
           </div>
         ) : (
           <div className="empty-state">
             <div className="empty-icon">🔍</div>
             <p className="empty-title">등록된 항목이 없습니다</p>
-            <p className="empty-sub">검색 조건을 변경하거나 새로운 분실물을 등록해보세요.</p>
-            <button className="btn-primary" onClick={() => setShowRegister(true)}>
+            <p className="empty-sub">
+              검색 조건을 변경하거나 새로운 분실물을 등록해보세요.
+            </p>
+            <button
+              className="btn-primary"
+              onClick={() => setShowRegister(true)}
+            >
               분실물 등록하기
             </button>
           </div>
@@ -213,10 +256,19 @@ export default function App() {
       )}
 
       <footer className="footer">
-        <span className="footer-name">lost-found v1.1</span>
-        <span className="footer-divider">·</span>
-        <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">hw1635@inchang.hs.kr</a>
+        <div>
+          <span className="footer-name">lost-found v1.1</span>
+          <span className="footer-divider"> · </span>
+          <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
+            hw1635@inchang.hs.kr
+          </a>
+        </div>
+        <div>
+          <span className="footer-copy">
+            Copyright ⓒ hyewon_han All Rights Reserved
+          </span>
+        </div>
       </footer>
     </div>
-  )
+  );
 }

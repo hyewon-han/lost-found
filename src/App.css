@@ -572,6 +572,7 @@
   border-radius: 16px;
   width: 100%;
   max-width: 520px;
+  min-width: 0;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -1008,6 +1009,69 @@
   /* Form */
   .form-row {
     grid-template-columns: 1fr;
+  }
+  .form-row > * {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .form-group {
+    margin-bottom: 12px;
+  }
+  .form-label {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .form-input,
+  .form-select,
+  .form-textarea {
+    padding: 9px 10px;
+    font-size: 14px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: block;
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 9px 10px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  /* Type Selector */
+  .type-selector {
+    gap: 8px;
+  }
+  .type-option {
+    padding: 10px 8px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+  .type-option span:first-child {
+    font-size: 22px;
+  }
+  .type-option span:nth-child(2) {
+    font-size: 13px;
+  }
+  .type-option small {
+    font-size: 10px;
+  }
+
+  /* Image preview */
+  .image-preview img {
+    max-height: 140px;
+  }
+
+  /* Modal header */
+  .modal-header {
+    padding: 14px 16px 12px;
+  }
+  .modal-header h2 {
+    font-size: 16px;
   }
 
   /* Login */

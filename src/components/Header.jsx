@@ -5,7 +5,7 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
         <div className="header-brand">
           <span className="header-icon">📦</span>
           <div>
-            <h1 className="header-title">분실물 센터</h1>
+            <h1 className="header-title">인창고 분실물 센터</h1>
             <p className="header-subtitle">인창고등학교</p>
           </div>
         </div>

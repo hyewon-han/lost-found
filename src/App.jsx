@@ -23,6 +23,7 @@ import Header from "./components/Header";
 import ItemCard from "./components/ItemCard";
 import RegisterModal from "./components/RegisterModal";
 import DetailModal from "./components/DetailModal";
+import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import "./App.css";
 
@@ -41,6 +42,7 @@ export default function App() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showRegister, setShowRegister] = useState(false);
+  const [showFloorPlan, setShowFloorPlan] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [typeFilter, setTypeFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -148,6 +150,7 @@ export default function App() {
     <div className="app">
       <Header
         onRegister={() => setShowRegister(true)}
+        onFloorPlan={() => setShowFloorPlan(true)}
         user={user}
         onLogout={() => signOut(auth)}
       />
@@ -262,6 +265,10 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {showFloorPlan && (
+        <FloorPlanModal onClose={() => setShowFloorPlan(false)} />
+      )}
 
       {showRegister && (
         <RegisterModal

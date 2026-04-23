@@ -1,4 +1,4 @@
-export default function Header({ onRegister, user, onLogout }) {
+export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -10,6 +10,9 @@ export default function Header({ onRegister, user, onLogout }) {
           </div>
         </div>
         <div className="header-actions">
+          <button className="btn-floorplan" onClick={onFloorPlan}>
+            🗺️ 각실 배치도
+          </button>
           {user && (
             <div className="header-user">
               <span className="header-user-email">{user.email}</span>

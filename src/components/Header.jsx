@@ -10,17 +10,17 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
           </div>
         </div>
         <div className="header-actions">
+          <span className="header-user-email">{user.email}</span>
+          <button className="btn-logout" onClick={onLogout}>
+            <span className="btn-text-full">로그아웃</span>
+            <span className="btn-text-short">↩</span>
+          </button>
           <button className="btn-floorplan" onClick={onFloorPlan}>
             <span className="btn-text-full">🗺️ 각실 배치도</span>
             <span className="btn-text-short">🗺️</span>
           </button>
           {user && (
             <div className="header-user">
-              <span className="header-user-email">{user.email}</span>
-              <button className="btn-logout" onClick={onLogout}>
-                <span className="btn-text-full">로그아웃</span>
-                <span className="btn-text-short">↩</span>
-              </button>
               <button className="btn-register" onClick={onRegister}>
                 <span className="btn-text-full">+ 분실물 등록</span>
                 <span className="btn-text-short">+</span>

@@ -4,7 +4,7 @@ const CATEGORY_ICONS = {
   '문구류': '✏️', '스포츠용품': '⚽', '기타': '📦'
 }
 
-export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail }) {
+export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, isAdmin }) {
   const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail } = item
   const isAuthor = authorEmail && authorEmail === currentUserEmail
 
@@ -71,7 +71,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
         </div>
 
         <div className="modal-footer">
-          {isAuthor && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
+          {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
           {isAuthor && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
           <div style={{ flex: 1 }} />
           <button className="btn-secondary" onClick={onClose}>닫기</button>

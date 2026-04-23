@@ -28,6 +28,8 @@ import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import "./App.css";
 
+const ADMINS = ["hw1635@inchang.hs.kr"];
+
 export const CATEGORIES = [
   "전자기기",
   "가방/지갑",
@@ -316,6 +318,7 @@ export default function App() {
           onDelete={deleteItem}
           onEdit={(item) => { setEditItem(item); setSelectedItem(null); }}
           currentUserEmail={user.email}
+          isAdmin={ADMINS.includes(user.email)}
         />
       )}
 

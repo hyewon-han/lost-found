@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
 
-export default function RegisterModal({ categories, onClose, onSubmit }) {
+export default function RegisterModal({ categories, onClose, onSubmit, initialData }) {
   const [form, setForm] = useState({
-    type: 'lost',
-    title: '',
-    category: '기타',
-    location: '',
-    date: new Date().toISOString().split('T')[0],
-    description: '',
-    contact: '',
+    type: initialData?.type ?? 'lost',
+    title: initialData?.title ?? '',
+    category: initialData?.category ?? '기타',
+    location: initialData?.location ?? '',
+    date: initialData?.date ?? new Date().toISOString().split('T')[0],
+    description: initialData?.description ?? '',
+    contact: initialData?.contact ?? '',
   })
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
@@ -61,7 +61,7 @@ export default function RegisterModal({ categories, onClose, onSubmit }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>분실물 등록하기</h2>
+          <h2>{initialData ? '게시글 수정' : '분실물 등록하기'}</h2>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
         <form onSubmit={handleSubmit}>
@@ -179,7 +179,7 @@ export default function RegisterModal({ categories, onClose, onSubmit }) {
               취소
             </button>
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? '등록 중...' : '등록하기'}
+              {submitting ? (initialData ? '수정 중...' : '등록 중...') : (initialData ? '수정하기' : '등록하기')}
             </button>
           </div>
         </form>

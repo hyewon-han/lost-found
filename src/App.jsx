@@ -5,6 +5,7 @@ import LoginScreen from "./components/LoginScreen";
 import {
   collection,
   addDoc,
+  updateDoc,
   deleteDoc,
   doc,
   onSnapshot,
@@ -44,6 +45,7 @@ export default function App() {
   const [showRegister, setShowRegister] = useState(false);
   const [showFloorPlan, setShowFloorPlan] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [editItem, setEditItem] = useState(null);
   const [typeFilter, setTypeFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("active");
@@ -102,6 +104,25 @@ export default function App() {
     });
     setShowRegister(false);
     return null;
+  };
+
+  const updateItem = async (formData) => {
+    const { imageFile, ...data } = formData;
+    const updates = { ...data };
+    if (imageFile) {
+      const resized = await resizeImage(imageFile);
+      const imagePath = `items/${Date.now()}_${resized.name}`;
+      const storageRef = ref(storage, imagePath);
+      await uploadBytes(storageRef, resized);
+      updates.image = await getDownloadURL(storageRef);
+      updates.imagePath = imagePath;
+      if (editItem.imagePath) {
+        try { await deleteObject(ref(storage, editItem.imagePath)) } catch {}
+      }
+    }
+    await updateDoc(doc(db, "lostItems", editItem.id), updates);
+    setSelectedItem((prev) => prev ? { ...prev, ...updates } : null);
+    setEditItem(null);
   };
 
   const resolveItem = async (id) => {
@@ -278,12 +299,22 @@ export default function App() {
         />
       )}
 
+      {editItem && (
+        <RegisterModal
+          categories={CATEGORIES}
+          onClose={() => setEditItem(null)}
+          onSubmit={updateItem}
+          initialData={editItem}
+        />
+      )}
+
       {selectedItem && (
         <DetailModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
           onResolve={resolveItem}
           onDelete={deleteItem}
+          onEdit={(item) => { setEditItem(item); setSelectedItem(null); }}
           currentUserEmail={user.email}
         />
       )}

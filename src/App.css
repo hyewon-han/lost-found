@@ -431,7 +431,7 @@
 }
 
 .card-description {
-  font-size: 13px;
+  font-size: 11px;
   color: #64748b;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -439,6 +439,9 @@
   overflow: hidden;
 }
 
+.card-author {
+  font-size: 12px;
+}
 /* === Loading State === */
 .loading-state {
   display: flex;
@@ -868,40 +871,54 @@
   text-decoration: underline;
 }
 
+/* 기본: 짧은 텍스트 숨김 */
+.btn-text-short { display: none; }
+.btn-text-full  { display: inline; }
+
 /* === Responsive === */
 @media (max-width: 640px) {
-  /* Header */
+  /* Header — 한 줄 유지 */
   .header-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 0;
   }
-  .header-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .header-brand {
+    gap: 8px;
   }
-  .header-user {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .header-user-email {
-    font-size: 12px;
-    max-width: 160px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .header-icon {
+    font-size: 24px;
   }
   .header-title {
-    font-size: 18px;
+    font-size: 15px;
   }
   .header-subtitle {
     display: none;
   }
-  .btn-register,
+  .header-user-email {
+    display: none;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .header-user {
+    gap: 6px;
+  }
+  /* 모바일: 짧은 텍스트만 표시 */
+  .btn-text-short { display: inline; }
+  .btn-text-full  { display: none; }
+  .btn-register {
+    padding: 8px 12px;
+    font-size: 18px;
+    font-weight: 700;
+  }
   .btn-logout {
-    padding: 8px 14px;
-    font-size: 13px;
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+  .btn-floorplan {
+    padding: 8px 12px;
+    font-size: 18px;
   }
 
   /* Stats */

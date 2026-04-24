@@ -52,6 +52,13 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("active");
   const [search, setSearch] = useState("");
+  const [showTopBtn, setShowTopBtn] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTopBtn(window.scrollY > 100);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
@@ -320,6 +327,12 @@ export default function App() {
           currentUserEmail={user.email}
           isAdmin={ADMINS.includes(user.email)}
         />
+      )}
+
+      {showTopBtn && (
+        <button className="btn-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          ▲
+        </button>
       )}
 
       <footer className="footer">

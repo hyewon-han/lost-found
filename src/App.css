@@ -1,6 +1,7 @@
 /* === Header === */
 .header {
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.82), rgba(37, 99, 235, 0.82));
+  backdrop-filter: blur(8px);
   color: white;
   padding: 0 16px;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
@@ -872,13 +873,110 @@
   text-decoration: underline;
 }
 
+/* === Hamburger === */
+.header-hamburger {
+  display: none;
+  position: relative;
+}
+
+.btn-hamburger {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  transition: background 0.2s;
+}
+.btn-hamburger:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+.btn-hamburger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: all 0.25s;
+  transform-origin: center;
+}
+.btn-hamburger.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.btn-hamburger.open span:nth-child(2) {
+  opacity: 0;
+}
+.btn-hamburger.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.hamburger-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  overflow: hidden;
+  z-index: 300;
+  animation: fadeDown 0.15s ease;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hamburger-email {
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  word-break: break-all;
+}
+
+.hamburger-item {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+  border-bottom: 1px solid #f1f5f9;
+}
+.hamburger-item:last-child {
+  border-bottom: none;
+}
+.hamburger-item:hover {
+  background: #f8fafc;
+}
+.hamburger-item.danger {
+  color: #dc2626;
+}
+.hamburger-item.danger:hover {
+  background: #fff5f5;
+}
+
 /* 기본: 짧은 텍스트 숨김 */
 .btn-text-short { display: none; }
 .btn-text-full  { display: inline; }
 
 /* === Responsive === */
 @media (max-width: 640px) {
-  /* Header — 한 줄 유지 */
+  /* Header */
   .header-inner {
     flex-direction: row;
     align-items: center;
@@ -896,30 +994,11 @@
   .header-subtitle {
     display: none;
   }
-  .header-user-email {
+  .header-actions-desktop {
     display: none;
   }
-  .header-actions {
-    gap: 6px;
-  }
-  .header-user {
-    gap: 6px;
-  }
-  /* 모바일: 짧은 텍스트만 표시 */
-  .btn-text-short { display: inline; }
-  .btn-text-full  { display: none; }
-  .btn-register {
-    padding: 8px 12px;
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .btn-logout {
-    padding: 8px 12px;
-    font-size: 16px;
-  }
-  .btn-floorplan {
-    padding: 8px 12px;
-    font-size: 18px;
+  .header-hamburger {
+    display: block;
   }
 
   /* Stats */

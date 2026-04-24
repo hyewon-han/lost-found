@@ -1,4 +1,21 @@
+import { useState, useEffect, useRef } from "react";
+
 export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
+
+  const close = (fn) => () => { fn(); setMenuOpen(false); };
+
   return (
     <header className="header">
       <div className="header-inner">
@@ -9,22 +26,35 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
             <p className="header-subtitle">인창고등학교</p>
           </div>
         </div>
-        <div className="header-actions">
+
+        {/* 데스크탑 버튼 */}
+        <div className="header-actions header-actions-desktop">
           <span className="header-user-email">{user.email}</span>
-          <button className="btn-logout" onClick={onLogout}>
-            <span className="btn-text-full">로그아웃</span>
-            <span className="btn-text-short">↩</span>
-          </button>
-          <button className="btn-floorplan" onClick={onFloorPlan}>
-            <span className="btn-text-full">🗺️ 각실 배치도</span>
-            <span className="btn-text-short">🗺️</span>
-          </button>
+          <button className="btn-logout" onClick={onLogout}>로그아웃</button>
+          <button className="btn-floorplan" onClick={onFloorPlan}>🗺️ 각실 배치도</button>
           {user && (
-            <div className="header-user">
-              <button className="btn-register" onClick={onRegister}>
-                <span className="btn-text-full">+ 분실물 등록</span>
-                <span className="btn-text-short">+</span>
-              </button>
+            <button className="btn-register" onClick={onRegister}>+ 분실물 등록</button>
+          )}
+        </div>
+
+        {/* 모바일 햄버거 */}
+        <div className="header-hamburger" ref={menuRef}>
+          <button
+            className={`btn-hamburger ${menuOpen ? "open" : ""}`}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="메뉴"
+          >
+            <span /><span /><span />
+          </button>
+
+          {menuOpen && (
+            <div className="hamburger-menu">
+              <div className="hamburger-email">{user.email}</div>
+              <button className="hamburger-item" onClick={close(onFloorPlan)}>🗺️ 각실 배치도</button>
+              {user && (
+                <button className="hamburger-item" onClick={close(onRegister)}>+ 분실물 등록</button>
+              )}
+              <button className="hamburger-item danger" onClick={close(onLogout)}>↩ 로그아웃</button>
             </div>
           )}
         </div>

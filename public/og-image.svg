@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1d4ed8"/>
+      <stop offset="100%" style="stop-color:#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Search icon (magnifier) -->
+  <circle cx="540" cy="210" r="90" fill="none" stroke="white" stroke-width="38" opacity="0.95"/>
+  <line x1="607" y1="277" x2="680" y2="350" stroke="white" stroke-width="38" stroke-linecap="round" opacity="0.95"/>
+
+  <!-- Title -->
+  <text x="600" y="490" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" font-size="72" font-weight="700" fill="white" text-anchor="middle" opacity="0.97">인창고 분실물 센터</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="565" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" font-size="36" font-weight="400" fill="white" text-anchor="middle" opacity="0.75">인창고등학교 분실물·습득물 등록 및 조회</text>
+</svg>

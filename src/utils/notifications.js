@@ -6,23 +6,12 @@ const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY
 
 export async function registerFcmToken(userId) {
   try {
-    if (!messaging) return null
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) return null
     const permission = await Notification.requestPermission()
     if (permission !== 'granted') return null
 
-    const swReg = await navigator.serviceWorker.register('/firebase-messaging-sw.js')
-
-    // SW에 Firebase config 전달
-    const config = {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-      appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    }
-    swReg.active?.postMessage({ type: 'FIREBASE_CONFIG', config })
-
+    await navigator.serviceWorker.register('/firebase-messaging-sw.js')
+    const swReg = await navigator.serviceWorker.ready
     const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg })
     if (!token) return null
 
@@ -35,7 +24,6 @@ export async function registerFcmToken(userId) {
 }
 
 export function onForegroundMessage(callback) {
-  if (!messaging) return () => {}
   return onMessage(messaging, (payload) => {
     const { title, body } = payload.notification ?? {}
     callback({ title, body })

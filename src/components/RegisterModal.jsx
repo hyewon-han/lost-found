@@ -36,7 +36,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
   const validate = () => {
     const errs = {}
     if (!form.title.trim()) errs.title = '물품명을 입력해주세요'
-    if (!form.location.trim()) errs.location = '장소를 입력해주세요'
+    if (!form.location.trim()) errs.location = `${form.type === 'lost' ? '분실' : '습득'} 위치를 입력해주세요`
     if (!form.date) errs.date = '날짜를 선택해주세요'
     if (!form.contact.trim()) errs.contact = '연락처를 입력해주세요'
     setErrors(errs)
@@ -115,7 +115,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">발견 위치 *</label>
+                <label className="form-label">{form.type === 'lost' ? '분실 위치' : '습득 위치'} *</label>
                 <input
                   className={`form-input ${errors.location ? 'error' : ''}`}
                   type="text"

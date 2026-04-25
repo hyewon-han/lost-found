@@ -5,7 +5,8 @@ const ALLOWED_DOMAIN = "inchang.hs.kr";
 
 function isInAppBrowser() {
   const ua = navigator.userAgent || '';
-  return /KAKAOTALK|NAVER|Line|Instagram|FBAN|FBAV|Twitter|Snapchat/i.test(ua)
+  // KakaoTalk uses SFSafariViewController/Chrome Custom Tabs — Google login works there
+  return /NAVER|Line|Instagram|FBAN|FBAV|Twitter|Snapchat/i.test(ua)
     || (ua.includes('wv') && /Android/i.test(ua));
 }
 

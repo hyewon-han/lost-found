@@ -115,7 +115,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">장소 *</label>
+                <label className="form-label">발견 위치 *</label>
                 <input
                   className={`form-input ${errors.location ? 'error' : ''}`}
                   type="text"

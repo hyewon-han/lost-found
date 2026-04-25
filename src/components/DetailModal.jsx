@@ -5,7 +5,7 @@ const CATEGORY_ICONS = {
 }
 
 export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, isAdmin }) {
-  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail } = item
+  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto } = item
   const isAuthor = authorEmail && authorEmail === currentUserEmail
 
   return (
@@ -40,7 +40,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             </div>
             <div className="detail-info-item">
               <span className="info-icon">📍</span>
-              <span className="info-label">장소</span>
+              <span className="info-label">발견 위치</span>
               <span className="info-value">{location}</span>
             </div>
             <div className="detail-info-item">
@@ -55,9 +55,12 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             </div>
             {authorEmail && (
               <div className="detail-info-item">
-                <span className="info-icon">👤</span>
+                {authorPhoto
+                  ? <img src={authorPhoto} alt="" className="card-author-avatar" />
+                  : <span className="info-icon">👤</span>
+                }
                 <span className="info-label">작성자</span>
-                <span className="info-value">{authorEmail}</span>
+                <span className="info-value">{authorName || authorEmail}</span>
               </div>
             )}
           </div>

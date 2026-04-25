@@ -29,7 +29,8 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
 
         {/* 데스크탑 버튼 */}
         <div className="header-actions header-actions-desktop">
-          <span className="header-user-email">{user.email}</span>
+          {user.photoURL && <img src={user.photoURL} alt="" className="header-avatar" />}
+          <span className="header-user-email">{user.displayName || user.email}</span>
           <button className="btn-logout" onClick={onLogout}>로그아웃</button>
           <button className="btn-floorplan" onClick={onFloorPlan}>🗺️ 각실 배치도</button>
           {user && (
@@ -49,7 +50,10 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
 
           {menuOpen && (
             <div className="hamburger-menu">
-              <div className="hamburger-email">{user.email}</div>
+              <div className="hamburger-user">
+                {user.photoURL && <img src={user.photoURL} alt="" className="hamburger-avatar" />}
+                <div className="hamburger-email">{user.displayName || user.email}</div>
+              </div>
               <button className="hamburger-item" onClick={close(onFloorPlan)}>🗺️ 각실 배치도</button>
               {user && (
                 <button className="hamburger-item" onClick={close(onRegister)}>+ 분실물 등록</button>

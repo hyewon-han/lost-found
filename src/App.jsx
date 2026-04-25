@@ -120,6 +120,8 @@ export default function App() {
       imagePath,
       resolved: false,
       authorEmail: user.email,
+      authorName: user.displayName || user.email,
+      authorPhoto: user.photoURL || null,
       createdAt: serverTimestamp(),
     });
     setShowRegister(false);

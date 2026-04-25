@@ -172,6 +172,42 @@
   font-size: 12px;
   color: #94a3b8;
 }
+.inapp-warning {
+  margin: 8px 0 0;
+  padding: 16px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  text-align: center;
+}
+.inapp-warning-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #c2410c;
+}
+.inapp-warning-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #7c3c1a;
+  line-height: 1.6;
+}
+.btn-open-browser {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: #ea580c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-open-browser:hover {
+  background: #c2410c;
+}
 
 /* === App Layout === */
 .app {

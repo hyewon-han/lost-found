@@ -40,7 +40,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             </div>
             <div className="detail-info-item">
               <span className="info-icon">📍</span>
-              <span className="info-label">발견 위치</span>
+              <span className="info-label">{type === 'lost' ? '분실 위치' : '습득 위치'}</span>
               <span className="info-value">{location}</span>
             </div>
             <div className="detail-info-item">

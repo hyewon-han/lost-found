@@ -26,6 +26,7 @@ import RegisterModal from "./components/RegisterModal";
 import DetailModal from "./components/DetailModal";
 import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
+import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
 import "./App.css";
 
 const ADMINS = ["hw1635@inchang.hs.kr"];
@@ -71,6 +72,16 @@ export default function App() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (!user) return
+    registerFcmToken(user.uid)
+    return onForegroundMessage(({ title, body }) => {
+      if (Notification.permission === 'granted') {
+        new Notification(title ?? '분실물 알림', { body, icon: '/favicon.svg' })
+      }
+    })
+  }, [user])
 
   useEffect(() => {
     const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"));

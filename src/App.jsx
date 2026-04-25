@@ -146,7 +146,8 @@ export default function App() {
   };
 
   const resolveItem = async (id) => {
-    await deleteItem(id);
+    await updateDoc(doc(db, "lostItems", id), { resolved: true });
+    setSelectedItem((prev) => prev ? { ...prev, resolved: true } : null);
   };
 
   const deleteItem = async (id) => {

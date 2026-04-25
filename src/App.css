@@ -208,6 +208,23 @@
 .btn-open-browser:hover {
   background: #c2410c;
 }
+.inapp-url-box {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #fdba74;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #374151;
+  word-break: break-all;
+  text-align: left;
+}
+.inapp-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #92400e;
+  line-height: 1.6;
+}
 
 /* === App Layout === */
 .app {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 
@@ -12,6 +13,7 @@ function isInAppBrowser() {
 
 export default function LoginScreen({ onError, errorMessage }) {
   const inApp = isInAppBrowser();
+  const [copied, setCopied] = useState(false);
 
   const handleLogin = async () => {
     try {
@@ -30,8 +32,14 @@ export default function LoginScreen({ onError, errorMessage }) {
     }
   };
 
-  const openInBrowser = () => {
-    window.open(window.location.href, '_blank');
+  const copyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard API unavailable — user can copy manually from the URL box
+    }
   };
 
   return (
@@ -45,12 +53,19 @@ export default function LoginScreen({ onError, errorMessage }) {
           <div className="inapp-warning">
             <p className="inapp-warning-title">⚠️ 외부 브라우저에서 열어주세요</p>
             <p className="inapp-warning-desc">
-              네이버, 카카오톡 등 앱 내 브라우저에서는 Google 로그인이 차단됩니다.<br />
-              아래 버튼을 눌러 Chrome 또는 Safari에서 열어주세요.
+              앱 내 브라우저에서는 Google 로그인이 차단됩니다.<br />
+              아래 주소를 복사한 뒤 Chrome 또는 Safari에서 열어주세요.
             </p>
-            <button className="btn-open-browser" onClick={openInBrowser}>
-              🌐 기본 브라우저로 열기
+            <div className="inapp-url-box">
+              <span className="inapp-url-text">{window.location.href}</span>
+            </div>
+            <button className="btn-open-browser" onClick={copyUrl}>
+              {copied ? '✅ 복사됨' : '🔗 주소 복사'}
             </button>
+            <p className="inapp-hint">
+              또는 앱 상단 메뉴(···)에서<br />
+              <b>"다른 브라우저로 열기"</b>를 선택하세요.
+            </p>
           </div>
         ) : (
           <>

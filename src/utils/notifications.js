@@ -1,12 +1,20 @@
-import { getToken, onMessage } from 'firebase/messaging'
+import { getToken, onMessage, getMessaging, isSupported } from 'firebase/messaging'
 import { doc, setDoc } from 'firebase/firestore'
-import { messaging, db } from '../firebase'
+import { app, db } from '../firebase'
 
 const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY
+
+async function getMessagingInstance() {
+  if (!(await isSupported())) return null
+  return getMessaging(app)
+}
 
 export async function registerFcmToken(userId) {
   try {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) return null
+    const messaging = await getMessagingInstance()
+    if (!messaging) return null
+
     const permission = await Notification.requestPermission()
     if (permission !== 'granted') return null
 
@@ -23,7 +31,9 @@ export async function registerFcmToken(userId) {
   }
 }
 
-export function onForegroundMessage(callback) {
+export async function onForegroundMessage(callback) {
+  const messaging = await getMessagingInstance()
+  if (!messaging) return () => {}
   return onMessage(messaging, (payload) => {
     const { title, body } = payload.notification ?? {}
     callback({ title, body })

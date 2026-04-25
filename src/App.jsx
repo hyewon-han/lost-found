@@ -76,11 +76,13 @@ export default function App() {
   useEffect(() => {
     if (!user) return
     registerFcmToken(user.uid)
-    return onForegroundMessage(({ title, body }) => {
+    let unsubscribe
+    onForegroundMessage(({ title, body }) => {
       if (Notification.permission === 'granted') {
         new Notification(title ?? '분실물 알림', { body, icon: '/favicon.svg' })
       }
-    })
+    }).then(unsub => { unsubscribe = unsub })
+    return () => { if (unsubscribe) unsubscribe() }
   }, [user])
 
   useEffect(() => {

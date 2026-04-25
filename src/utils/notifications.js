@@ -1,0 +1,31 @@
+import { getToken, onMessage } from 'firebase/messaging'
+import { doc, setDoc } from 'firebase/firestore'
+import { messaging, db } from '../firebase'
+
+const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY
+
+export async function registerFcmToken(userId) {
+  try {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) return null
+    const permission = await Notification.requestPermission()
+    if (permission !== 'granted') return null
+
+    await navigator.serviceWorker.register('/firebase-messaging-sw.js')
+    const swReg = await navigator.serviceWorker.ready
+    const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg })
+    if (!token) return null
+
+    await setDoc(doc(db, 'fcmTokens', userId), { token, updatedAt: new Date().toISOString() })
+    return token
+  } catch (e) {
+    console.warn('FCM 토큰 등록 실패:', e)
+    return null
+  }
+}
+
+export function onForegroundMessage(callback) {
+  return onMessage(messaging, (payload) => {
+    const { title, body } = payload.notification ?? {}
+    callback({ title, body })
+  })
+}

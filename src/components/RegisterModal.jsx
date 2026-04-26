@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react'
 
+const STORAGE_LOCATIONS = ['1학년교무실', '2학년교무실', '3학년교무실', '학생인권안전부', '기타']
+
 export default function RegisterModal({ categories, onClose, onSubmit, initialData }) {
+  const initStorageLocation = initialData?.storageLocation ?? ''
+  const initStoragePreset = STORAGE_LOCATIONS.slice(0, -1).includes(initStorageLocation)
+    ? initStorageLocation
+    : initStorageLocation ? '기타' : ''
+  const initStorageCustom = initStoragePreset === '기타' ? initStorageLocation : ''
+
   const [form, setForm] = useState({
     type: initialData?.type ?? 'lost',
     title: initialData?.title ?? '',
@@ -10,6 +18,8 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     description: initialData?.description ?? '',
     contact: initialData?.contact ?? '',
   })
+  const [storagePreset, setStoragePreset] = useState(initStoragePreset)
+  const [storageCustom, setStorageCustom] = useState(initStorageCustom)
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
   const [errors, setErrors] = useState({})
@@ -33,12 +43,19 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     setImagePreview(URL.createObjectURL(file))
   }
 
+  const getStorageLocation = () =>
+    storagePreset === '기타' ? storageCustom : storagePreset
+
   const validate = () => {
     const errs = {}
     if (!form.title.trim()) errs.title = '물품명을 입력해주세요'
     if (!form.location.trim()) errs.location = `${form.type === 'lost' ? '분실' : '습득'} 위치를 입력해주세요`
     if (!form.date) errs.date = '날짜를 선택해주세요'
     if (!form.contact.trim()) errs.contact = '연락처를 입력해주세요'
+    if (form.type === 'found') {
+      if (!storagePreset) errs.storageLocation = '현재 보관 위치를 선택해주세요'
+      else if (storagePreset === '기타' && !storageCustom.trim()) errs.storageLocation = '보관 위치를 입력해주세요'
+    }
     setErrors(errs)
     return Object.keys(errs).length === 0
   }
@@ -49,7 +66,8 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     setSubmitting(true)
     setSubmitError(null)
     try {
-      await onSubmit({ ...form, imageFile })
+      const storageLocation = form.type === 'found' ? getStorageLocation() : ''
+      await onSubmit({ ...form, storageLocation, imageFile })
     } catch (err) {
       console.error('등록 실패:', err)
       setSubmitError(err?.message ?? '등록 중 오류가 발생했습니다. 다시 시도해주세요.')
@@ -136,6 +154,39 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
                 {errors.date && <span className="form-error">{errors.date}</span>}
               </div>
             </div>
+
+            {form.type === 'found' && (
+              <div className="form-group">
+                <label className="form-label">현재 보관 위치 *</label>
+                <select
+                  className={`form-select ${errors.storageLocation ? 'error' : ''}`}
+                  value={storagePreset}
+                  onChange={e => {
+                    setStoragePreset(e.target.value)
+                    if (errors.storageLocation) setErrors(prev => ({ ...prev, storageLocation: '' }))
+                  }}
+                >
+                  <option value="">선택해주세요</option>
+                  {STORAGE_LOCATIONS.map(loc => (
+                    <option key={loc} value={loc}>{loc}</option>
+                  ))}
+                </select>
+                {storagePreset === '기타' && (
+                  <input
+                    className={`form-input ${errors.storageLocation ? 'error' : ''}`}
+                    style={{ marginTop: 8 }}
+                    type="text"
+                    placeholder="보관 위치를 직접 입력해주세요"
+                    value={storageCustom}
+                    onChange={e => {
+                      setStorageCustom(e.target.value)
+                      if (errors.storageLocation) setErrors(prev => ({ ...prev, storageLocation: '' }))
+                    }}
+                  />
+                )}
+                {errors.storageLocation && <span className="form-error">{errors.storageLocation}</span>}
+              </div>
+            )}
 
             <div className="form-group">
               <label className="form-label">상세 설명</label>

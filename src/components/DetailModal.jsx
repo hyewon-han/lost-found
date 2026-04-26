@@ -20,7 +20,13 @@ function formatTime(ts) {
 }
 
 export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, currentUserName, currentUserPhoto, isAdmin }) {
-  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation } = item
+  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation, createdAt } = item
+
+  const createdAtStr = (() => {
+    if (!createdAt) return null
+    const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt)
+    return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+  })()
   const isAuthor = authorEmail && authorEmail === currentUserEmail
 
   const [comments, setComments] = useState([])
@@ -120,6 +126,13 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                 }
                 <span className="info-label">작성자</span>
                 <span className="info-value">{authorName || authorEmail}</span>
+              </div>
+            )}
+            {createdAtStr && (
+              <div className="detail-info-item">
+                <span className="info-icon">🕐</span>
+                <span className="info-label">작성일시</span>
+                <span className="info-value">{createdAtStr}</span>
               </div>
             )}
           </div>

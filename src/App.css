@@ -803,6 +803,12 @@
   gap: 12px;
 }
 
+.form-hint {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
 .form-file {
   width: 100%;
   font-size: 14px;

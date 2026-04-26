@@ -212,6 +212,11 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
 
             <div className="form-group">
               <label className="form-label">사진 (선택)</label>
+              <p className="form-hint">
+                {form.type === 'found'
+                  ? '물건 전체가 잘 보이게 찍어주세요. (귀중품은 일부 가려도 좋습니다.)'
+                  : '잃어버린 물건과 비슷한 이미지나, 구매 내역 스크린샷을 올려주세요.'}
+              </p>
               <input type="file" accept="image/*" onChange={handleImage} className="form-file" />
               {imagePreview && (
                 <div className="image-preview">

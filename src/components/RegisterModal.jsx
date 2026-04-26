@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const STORAGE_LOCATIONS = ['1학년교무실', '2학년교무실', '3학년교무실', '학생인권안전부', '기타']
 
@@ -20,11 +20,14 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
   })
   const [storagePreset, setStoragePreset] = useState(initStoragePreset)
   const [storageCustom, setStorageCustom] = useState(initStorageCustom)
+  const [pin, setPin] = useState(initialData?.pinX != null ? { x: initialData.pinX, y: initialData.pinY } : null)
+  const [showPinMap, setShowPinMap] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
+  const mapRef = useRef(null)
 
   useEffect(() => {
     return () => { if (imagePreview) URL.revokeObjectURL(imagePreview) }
@@ -46,6 +49,13 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
   const getStorageLocation = () =>
     storagePreset === '기타' ? storageCustom : storagePreset
 
+  const handleMapClick = (e) => {
+    const rect = mapRef.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setPin({ x: parseFloat(x.toFixed(2)), y: parseFloat(y.toFixed(2)) })
+  }
+
   const validate = () => {
     const errs = {}
     if (!form.title.trim()) errs.title = '물품명을 입력해주세요'
@@ -66,7 +76,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     setSubmitError(null)
     try {
       const storageLocation = form.type === 'found' ? getStorageLocation() : ''
-      await onSubmit({ ...form, storageLocation, imageFile })
+      await onSubmit({ ...form, storageLocation, pinX: pin?.x ?? null, pinY: pin?.y ?? null, imageFile })
     } catch (err) {
       console.error('등록 실패:', err)
       setSubmitError(err?.message ?? '등록 중 오류가 발생했습니다. 다시 시도해주세요.')
@@ -152,6 +162,31 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
                 />
                 {errors.date && <span className="form-error">{errors.date}</span>}
               </div>
+            </div>
+
+            <div className="form-group">
+              <button type="button" className="btn-pin-toggle" onClick={() => setShowPinMap(v => !v)}>
+                🗺️ 지도에서 위치 표시 {pin ? '✓' : '(선택)'}
+              </button>
+              {showPinMap && (
+                <div className="pin-map-wrap">
+                  <p className="form-hint">배치도를 탭해서 위치를 표시하세요.</p>
+                  <div className="pin-map-img-wrap" ref={mapRef} onClick={handleMapClick}>
+                    <img src="/floorplan.png" alt="배치도" className="pin-map-img" draggable={false} />
+                    {pin && (
+                      <span
+                        className="pin-marker pin-marker-new"
+                        style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+                      >📍</span>
+                    )}
+                  </div>
+                  {pin && (
+                    <button type="button" className="btn-pin-clear" onClick={() => setPin(null)}>
+                      핀 제거
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {form.type === 'found' && (

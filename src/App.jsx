@@ -328,7 +328,11 @@ export default function App() {
       </main>
 
       {showFloorPlan && (
-        <FloorPlanModal onClose={() => setShowFloorPlan(false)} />
+        <FloorPlanModal
+          onClose={() => setShowFloorPlan(false)}
+          items={items}
+          onSelectItem={setSelectedItem}
+        />
       )}
 
       {showRegister && (

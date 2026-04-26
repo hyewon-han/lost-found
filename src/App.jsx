@@ -54,6 +54,12 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type })
+    setTimeout(() => setToast(null), 2500)
+  }
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 100);
@@ -127,7 +133,7 @@ export default function App() {
       createdAt: serverTimestamp(),
     });
     setShowRegister(false);
-    alert("게시글이 등록되었습니다.");
+    showToast("게시글이 등록되었습니다.");
     return null;
   };
 
@@ -148,7 +154,7 @@ export default function App() {
     await updateDoc(doc(db, "lostItems", editItem.id), updates);
     setSelectedItem((prev) => prev ? { ...prev, ...updates } : null);
     setEditItem(null);
-    alert("게시글이 수정되었습니다.");
+    showToast("게시글이 수정되었습니다.");
   };
 
   const resolveItem = async (id) => {
@@ -165,7 +171,7 @@ export default function App() {
     }
     await deleteDoc(doc(db, "lostItems", id));
     setSelectedItem(null);
-    alert("게시글이 삭제되었습니다.");
+    showToast("게시글이 삭제되었습니다.", "error");
   };
 
   const filteredItems = items.filter((item) => {
@@ -352,6 +358,12 @@ export default function App() {
         <button className="btn-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           ▲
         </button>
+      )}
+
+      {toast && (
+        <div className={`toast toast-${toast.type}`}>
+          {toast.type === 'success' ? '✓' : '✕'} {toast.message}
+        </div>
       )}
 
       <footer className="footer">

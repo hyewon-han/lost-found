@@ -350,6 +350,8 @@ export default function App() {
           onDelete={deleteItem}
           onEdit={(item) => { setEditItem(item); setSelectedItem(null); }}
           currentUserEmail={user.email}
+          currentUserName={user.displayName || user.email}
+          currentUserPhoto={user.photoURL || null}
           isAdmin={ADMINS.includes(user.email)}
         />
       )}

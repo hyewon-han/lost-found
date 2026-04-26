@@ -1,12 +1,62 @@
+import { useState, useEffect, useRef } from 'react'
+import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
+import { db } from '../firebase'
+
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 const CATEGORY_ICONS = {
   '전자기기': '📱', '가방/지갑': '👜', '의류': '👕',
   '문구류': '✏️', '스포츠용품': '⚽', '기타': '📦'
 }
 
-export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, isAdmin }) {
+function formatTime(ts) {
+  if (!ts) return ''
+  const d = ts.toDate ? ts.toDate() : new Date(ts)
+  const now = new Date()
+  const diff = Math.floor((now - d) / 1000)
+  if (diff < 60) return '방금 전'
+  if (diff < 3600) return `${Math.floor(diff / 60)}분 전`
+  if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`
+  return `${Math.floor(diff / 86400)}일 전`
+}
+
+export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, currentUserName, currentUserPhoto, isAdmin }) {
   const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation } = item
   const isAuthor = authorEmail && authorEmail === currentUserEmail
+
+  const [comments, setComments] = useState([])
+  const [commentText, setCommentText] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const bottomRef = useRef(null)
+
+  useEffect(() => {
+    const q = query(collection(db, 'lostItems', id, 'comments'), orderBy('createdAt', 'asc'))
+    return onSnapshot(q, snap => {
+      setComments(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+    })
+  }, [id])
+
+  const handleAddComment = async (e) => {
+    e.preventDefault()
+    if (!commentText.trim() || submitting) return
+    setSubmitting(true)
+    try {
+      await addDoc(collection(db, 'lostItems', id, 'comments'), {
+        text: commentText.trim(),
+        authorEmail: currentUserEmail,
+        authorName: currentUserName,
+        authorPhoto: currentUserPhoto,
+        createdAt: serverTimestamp(),
+      })
+      setCommentText('')
+      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDeleteComment = async (commentId) => {
+    await deleteDoc(doc(db, 'lostItems', id, 'comments', commentId))
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -55,11 +105,13 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                 <span className="info-value">{storageLocation}</span>
               </div>
             )}
-            <div className="detail-info-item">
-              <span className="info-icon">📞</span>
-              <span className="info-label">연락처</span>
-              <span className="info-value">{contact}</span>
-            </div>
+            {contact && (
+              <div className="detail-info-item">
+                <span className="info-icon">📞</span>
+                <span className="info-label">연락처</span>
+                <span className="info-value">{contact}</span>
+              </div>
+            )}
             {authorEmail && (
               <div className="detail-info-item">
                 {authorPhoto
@@ -78,6 +130,50 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
               <p>{description}</p>
             </div>
           )}
+
+          {/* 댓글 */}
+          <div className="comments-section">
+            <h4 className="comments-title">댓글 {comments.length > 0 && <span className="comments-count">{comments.length}</span>}</h4>
+            <div className="comments-list">
+              {comments.length === 0 && (
+                <p className="comments-empty">첫 댓글을 남겨보세요</p>
+              )}
+              {comments.map(c => (
+                <div key={c.id} className="comment-item">
+                  <div className="comment-avatar">
+                    {c.authorPhoto
+                      ? <img src={c.authorPhoto} alt="" className="card-author-avatar" />
+                      : <span>👤</span>
+                    }
+                  </div>
+                  <div className="comment-body">
+                    <div className="comment-meta">
+                      <span className="comment-author">{c.authorName || c.authorEmail}</span>
+                      <span className="comment-time">{formatTime(c.createdAt)}</span>
+                    </div>
+                    <p className="comment-text">{c.text}</p>
+                  </div>
+                  {(c.authorEmail === currentUserEmail || isAdmin) && (
+                    <button className="comment-delete" onClick={() => handleDeleteComment(c.id)}>✕</button>
+                  )}
+                </div>
+              ))}
+              <div ref={bottomRef} />
+            </div>
+            <form className="comment-form" onSubmit={handleAddComment}>
+              <input
+                className="comment-input"
+                type="text"
+                placeholder="댓글을 입력하세요"
+                value={commentText}
+                onChange={e => setCommentText(e.target.value)}
+                maxLength={200}
+              />
+              <button className="comment-submit" type="submit" disabled={submitting || !commentText.trim()}>
+                등록
+              </button>
+            </form>
+          </div>
         </div>
 
         <div className="modal-footer">

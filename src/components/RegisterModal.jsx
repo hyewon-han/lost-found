@@ -51,7 +51,6 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     if (!form.title.trim()) errs.title = '물품명을 입력해주세요'
     if (!form.location.trim()) errs.location = `${form.type === 'lost' ? '분실' : '습득'} 위치를 입력해주세요`
     if (!form.date) errs.date = '날짜를 선택해주세요'
-    if (!form.contact.trim()) errs.contact = '연락처를 입력해주세요'
     if (form.type === 'found') {
       if (!storagePreset) errs.storageLocation = '현재 보관 위치를 선택해주세요'
       else if (storagePreset === '기타' && !storageCustom.trim()) errs.storageLocation = '보관 위치를 입력해주세요'
@@ -200,7 +199,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
             </div>
 
             <div className="form-group">
-              <label className="form-label">연락처 *</label>
+              <label className="form-label">연락처 (선택)</label>
               <input
                 className={`form-input ${errors.contact ? 'error' : ''}`}
                 type="text"

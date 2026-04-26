@@ -408,6 +408,8 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
   border: 1px solid #e2e8f0;
 }
 .item-card:hover {
@@ -442,6 +444,9 @@
 
 .card-content {
   padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .card-badges {
@@ -509,7 +514,8 @@
   gap: 6px;
   font-size: 12px;
   color: #64748b;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 .card-author-avatar {
   width: 20px;

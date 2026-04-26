@@ -68,6 +68,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const isModalOpen = showRegister || !!selectedItem || !!editItem || showFloorPlan;
+    document.body.style.overflow = isModalOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [showRegister, selectedItem, editItem, showFloorPlan]);
+
+  useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
       if (u && !u.email.endsWith("@inchang.hs.kr")) {
         signOut(auth);

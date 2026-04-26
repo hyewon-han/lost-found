@@ -127,6 +127,7 @@ export default function App() {
       createdAt: serverTimestamp(),
     });
     setShowRegister(false);
+    alert("게시글이 등록되었습니다.");
     return null;
   };
 
@@ -147,6 +148,7 @@ export default function App() {
     await updateDoc(doc(db, "lostItems", editItem.id), updates);
     setSelectedItem((prev) => prev ? { ...prev, ...updates } : null);
     setEditItem(null);
+    alert("게시글이 수정되었습니다.");
   };
 
   const resolveItem = async (id) => {
@@ -163,6 +165,7 @@ export default function App() {
     }
     await deleteDoc(doc(db, "lostItems", id));
     setSelectedItem(null);
+    alert("게시글이 삭제되었습니다.");
   };
 
   const filteredItems = items.filter((item) => {

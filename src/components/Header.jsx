@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
+export default function Header({ onRegister, onFloorPlan, user, onLogout, darkMode, onToggleDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -31,6 +31,11 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
         <div className="header-actions header-actions-desktop">
           {user.photoURL && <img src={user.photoURL} alt="" className="header-avatar" />}
           <span className="header-user-email">{user.displayName || user.email}</span>
+          <button className={`dark-toggle ${darkMode ? "on" : ""}`} onClick={onToggleDark} aria-label="다크 모드 토글">
+            <span className="dark-toggle-icon">☀️</span>
+            <span className="dark-toggle-thumb" />
+            <span className="dark-toggle-icon">🌙</span>
+          </button>
           <button className="btn-logout" onClick={onLogout}>로그아웃</button>
           <button className="btn-floorplan" onClick={onFloorPlan}>🗺️ 각실 배치도</button>
           {user && (
@@ -53,6 +58,14 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout }) {
               <div className="hamburger-user">
                 {user.photoURL && <img src={user.photoURL} alt="" className="hamburger-avatar" />}
                 <div className="hamburger-email">{user.displayName || user.email}</div>
+              </div>
+              <div className="hamburger-item hamburger-item-toggle">
+                <span>{darkMode ? "☀️ 라이트 모드" : "🌙 다크 모드"}</span>
+                <button className={`dark-toggle ${darkMode ? "on" : ""}`} onClick={onToggleDark} aria-label="다크 모드 토글">
+                  <span className="dark-toggle-icon">☀️</span>
+                  <span className="dark-toggle-thumb" />
+                  <span className="dark-toggle-icon">🌙</span>
+                </button>
               </div>
               <button className="hamburger-item" onClick={close(onFloorPlan)}>🗺️ 각실 배치도</button>
               {user && (

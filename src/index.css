@@ -8,3 +8,8 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
+
+html.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}

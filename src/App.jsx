@@ -54,6 +54,12 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dark") === "1");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    localStorage.setItem("dark", darkMode ? "1" : "0");
+  }, [darkMode]);
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = 'success') => {
@@ -214,6 +220,8 @@ export default function App() {
         onFloorPlan={() => setShowFloorPlan(true)}
         user={user}
         onLogout={() => signOut(auth)}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((v) => !v)}
       />
 
       <main className="main">

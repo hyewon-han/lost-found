@@ -375,8 +375,10 @@ export default function App() {
       )}
 
       {showTopBtn && (
-        <button className="btn-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          ▲
+        <button className="btn-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="맨 위로">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="3,12 9,6 15,12" />
+          </svg>
         </button>
       )}
 

@@ -141,7 +141,7 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
               <p className="form-hint">
                 {form.type === 'found'
                   ? '물건 전체가 잘 보이게 찍어주세요. (귀중품은 일부 가려도 좋습니다.)'
-                  : '잃어버린 물건과 비슷한 이미지나, 구매 내역 스크린샷을 올려주세요.'}
+                  : '사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요.'}
               </p>
               <input type="file" accept="image/*" onChange={handleImage} className="form-file" disabled={analyzing} />
               {imagePreview && (

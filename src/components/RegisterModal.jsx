@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { analyzeItemImage } from '../utils/analyzeImage'
 
 const STORAGE_LOCATIONS = ['1학년교무실', '2학년교무실', '3학년교무실', '학생인권안전부', '기타']
 
@@ -24,6 +25,8 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
   const [showPinMap, setShowPinMap] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [aiMessage, setAiMessage] = useState('')
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
@@ -38,12 +41,28 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }))
   }
 
-  const handleImage = (e) => {
+  const handleImage = async (e) => {
     const file = e.target.files[0]
     if (!file) return
     if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
+    setAiMessage('')
+    setAnalyzing(true)
+    try {
+      const result = await analyzeItemImage(file)
+      setForm(prev => ({
+        ...prev,
+        title: prev.title || result.title,
+        category: result.category,
+        description: prev.description || result.description,
+      }))
+      setAiMessage('✨ AI가 정보를 자동으로 채웠어요. 확인 후 수정해주세요.')
+    } catch {
+      setAiMessage('이미지 분석에 실패했어요. 직접 입력해주세요.')
+    } finally {
+      setAnalyzing(false)
+    }
   }
 
   const getStorageLocation = () =>
@@ -115,6 +134,31 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
                   <small>내가 주웠어요</small>
                 </button>
               </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">사진 (선택)</label>
+              <p className="form-hint">
+                {form.type === 'found'
+                  ? '물건 전체가 잘 보이게 찍어주세요. (귀중품은 일부 가려도 좋습니다.)'
+                  : '잃어버린 물건과 비슷한 이미지나, 구매 내역 스크린샷을 올려주세요.'}
+              </p>
+              <input type="file" accept="image/*" onChange={handleImage} className="form-file" disabled={analyzing} />
+              {imagePreview && (
+                <div className="image-preview" style={{ position: 'relative' }}>
+                  <img src={imagePreview} alt="미리보기" style={{ opacity: analyzing ? 0.5 : 1 }} />
+                  {analyzing && (
+                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 600, color: '#6366f1' }}>
+                      🔍 분석 중...
+                    </div>
+                  )}
+                </div>
+              )}
+              {aiMessage && (
+                <p style={{ marginTop: 8, fontSize: 13, color: aiMessage.startsWith('✨') ? '#6366f1' : '#ef4444' }}>
+                  {aiMessage}
+                </p>
+              )}
             </div>
 
             <div className="form-group">
@@ -245,20 +289,6 @@ export default function RegisterModal({ categories, onClose, onSubmit, initialDa
               {errors.contact && <span className="form-error">{errors.contact}</span>}
             </div>
 
-            <div className="form-group">
-              <label className="form-label">사진 (선택)</label>
-              <p className="form-hint">
-                {form.type === 'found'
-                  ? '물건 전체가 잘 보이게 찍어주세요. (귀중품은 일부 가려도 좋습니다.)'
-                  : '잃어버린 물건과 비슷한 이미지나, 구매 내역 스크린샷을 올려주세요.'}
-              </p>
-              <input type="file" accept="image/*" onChange={handleImage} className="form-file" />
-              {imagePreview && (
-                <div className="image-preview">
-                  <img src={imagePreview} alt="미리보기" />
-                </div>
-              )}
-            </div>
           </div>
 
           {submitError && (

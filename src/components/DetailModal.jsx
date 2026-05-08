@@ -1,12 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
+import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock } from './icons'
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
-const CATEGORY_ICONS = {
-  '전자기기': '📱', '가방/지갑': '👜', '의류': '👕',
-  '문구류': '✏️', '스포츠용품': '⚽', '기타': '📦'
-}
 
 function formatTime(ts) {
   if (!ts) return ''
@@ -82,7 +79,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             </div>
           ) : (
             <div className="detail-image-placeholder">
-              <span>{CATEGORY_ICONS[category] ?? '📦'}</span>
+              <CategoryIcon category={category} size={60} />
             </div>
           )}
 
@@ -90,30 +87,30 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
 
           <div className="detail-info">
             <div className="detail-info-item">
-              <span className="info-icon">🏷️</span>
+              <span className="info-icon"><IconTag /></span>
               <span className="info-label">카테고리</span>
               <span className="info-value">{category}</span>
             </div>
             <div className="detail-info-item">
-              <span className="info-icon">📍</span>
+              <span className="info-icon"><IconMapPin /></span>
               <span className="info-label">{type === 'lost' ? '분실 위치' : '습득 위치'}</span>
               <span className="info-value">{location}</span>
             </div>
             <div className="detail-info-item">
-              <span className="info-icon">📅</span>
+              <span className="info-icon"><IconCalendar /></span>
               <span className="info-label">날짜</span>
               <span className="info-value">{date}</span>
             </div>
             {type === 'found' && storageLocation && (
               <div className="detail-info-item">
-                <span className="info-icon">🗄️</span>
+                <span className="info-icon"><IconArchive /></span>
                 <span className="info-label">현재 보관 위치</span>
                 <span className="info-value">{storageLocation}</span>
               </div>
             )}
             {contact && (
               <div className="detail-info-item">
-                <span className="info-icon">📞</span>
+                <span className="info-icon"><IconPhone /></span>
                 <span className="info-label">연락처</span>
                 <span className="info-value">{contact}</span>
               </div>
@@ -122,7 +119,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
               <div className="detail-info-item">
                 {authorPhoto
                   ? <img src={authorPhoto} alt="" className="card-author-avatar" />
-                  : <span className="info-icon">👤</span>
+                  : <span className="info-icon"><IconUser size={16} /></span>
                 }
                 <span className="info-label">작성자</span>
                 <span className="info-value">{authorName || authorEmail}</span>
@@ -130,7 +127,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             )}
             {createdAtStr && (
               <div className="detail-info-item">
-                <span className="info-icon">🕐</span>
+                <span className="info-icon"><IconClock /></span>
                 <span className="info-label">작성일시</span>
                 <span className="info-value">{createdAtStr}</span>
               </div>
@@ -156,7 +153,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                   <div className="comment-avatar">
                     {c.authorPhoto
                       ? <img src={c.authorPhoto} alt="" className="card-author-avatar" />
-                      : <span>👤</span>
+                      : <IconUser size={20} />
                     }
                   </div>
                   <div className="comment-body">

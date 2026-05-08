@@ -51,7 +51,7 @@ export const CategoryIcon = ({ category, size = 48, color = "#94a3b8" }) => {
   }
 }
 
-export const IconUser = ({ size = 20, color = "#94a3b8" }) => (
+export const IconUser = ({ size = 20, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke} stroke={color}>
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />

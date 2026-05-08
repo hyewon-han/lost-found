@@ -117,12 +117,12 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             )}
             {authorEmail && (
               <div className="detail-info-item">
-                {authorPhoto
-                  ? <img src={authorPhoto} alt="" className="card-author-avatar" />
-                  : <span className="info-icon"><IconUser size={16} /></span>
-                }
+                <span className="info-icon"><IconUser size={16} /></span>
                 <span className="info-label">작성자</span>
-                <span className="info-value">{authorName || authorEmail}</span>
+                <span className="info-value" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {authorPhoto && <img src={authorPhoto} alt="" className="card-author-avatar" />}
+                  {authorName || authorEmail}
+                </span>
               </div>
             )}
             {createdAtStr && (

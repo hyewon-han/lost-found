@@ -88,6 +88,7 @@ export default function App() {
         setAuthError("인창고등학교 계정(@inchang.hs.kr)으로만 로그인할 수 있습니다.");
       } else {
         setUser(u ?? null);
+        if (u) setShowLogin(false);
       }
     });
   }, []);
@@ -332,7 +333,7 @@ export default function App() {
               className="btn-primary"
               onClick={requireAuth(() => setShowRegister(true))}
             >
-              분실물 등록하기
+              등록하기
             </button>
           </div>
         )}
@@ -379,8 +380,8 @@ export default function App() {
       )}
 
       {showLogin && (
-        <div className="modal-overlay" onClick={() => setShowLogin(false)}>
-          <div onClick={e => e.stopPropagation()}>
+        <div className="modal-overlay modal-overlay-center" onClick={() => setShowLogin(false)}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }} onClick={e => e.stopPropagation()}>
             <LoginScreen onError={setAuthError} errorMessage={authError} onClose={() => setShowLogin(false)} />
           </div>
         </div>

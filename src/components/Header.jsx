@@ -39,7 +39,7 @@ const IconPlus = () => (
   </svg>
 )
 
-export default function Header({ onRegister, onFloorPlan, user, onLogout, darkMode, onToggleDark }) {
+export default function Header({ onRegister, onFloorPlan, user, onLogin, onLogout, darkMode, onToggleDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [closing, setClosing] = useState(false);
 
@@ -63,30 +63,39 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout, darkMo
 
           {/* 데스크탑 */}
           <div className="header-actions header-actions-desktop">
-            {user && (
-              <button className="btn-register" onClick={onRegister}>
-                <IconPlus /> 등록하기
-              </button>
+            {user ? (
+              <>
+                <button className="btn-register" onClick={onRegister}>
+                  <IconPlus /> 등록하기
+                </button>
+                <button className="btn-icon" onClick={onFloorPlan} title="각실 배치도">
+                  <IconMap />
+                </button>
+                <button className="btn-icon" onClick={onToggleDark} title={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}>
+                  {darkMode ? <IconSun /> : <IconMoon />}
+                </button>
+                <div className="header-divider" />
+                <div className="header-profile">
+                  {user.photoURL
+                    ? <img src={user.photoURL} alt="" className="header-avatar" />
+                    : <div className="header-avatar-placeholder" />}
+                  <div className="header-profile-info">
+                    <span className="header-profile-name">{user.displayName || '사용자'}</span>
+                    <span className="header-profile-email">{user.email}</span>
+                  </div>
+                </div>
+                <button className="btn-icon" onClick={onLogout} title="로그아웃">
+                  <IconLogout />
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="btn-icon" onClick={onToggleDark} title={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}>
+                  {darkMode ? <IconSun /> : <IconMoon />}
+                </button>
+                <button className="btn-register" onClick={onLogin}>로그인</button>
+              </>
             )}
-            <button className="btn-icon" onClick={onFloorPlan} title="각실 배치도">
-              <IconMap />
-            </button>
-            <button className="btn-icon" onClick={onToggleDark} title={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}>
-              {darkMode ? <IconSun /> : <IconMoon />}
-            </button>
-            <div className="header-divider" />
-            <div className="header-profile">
-              {user.photoURL
-                ? <img src={user.photoURL} alt="" className="header-avatar" />
-                : <div className="header-avatar-placeholder" />}
-              <div className="header-profile-info">
-                <span className="header-profile-name">{user.displayName || '사용자'}</span>
-                <span className="header-profile-email">{user.email}</span>
-              </div>
-            </div>
-            <button className="btn-icon" onClick={onLogout} title="로그아웃">
-              <IconLogout />
-            </button>
           </div>
 
           {/* 모바일 햄버거 */}
@@ -106,15 +115,17 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout, darkMo
         <>
           <div className={`menu-overlay${closing ? ' closing' : ''}`} onClick={closeMenu} />
           <div className={`bottom-sheet${closing ? ' closing' : ''}`}>
-            <div className="hamburger-user">
-              {user.photoURL
-                ? <img src={user.photoURL} alt="" className="hamburger-avatar" />
-                : <div className="hamburger-avatar-placeholder" />}
-              <div className="hamburger-user-info">
-                <span className="hamburger-user-name">{user.displayName || '사용자'}</span>
-                <span className="hamburger-user-email">{user.email}</span>
+            {user ? (
+              <div className="hamburger-user">
+                {user.photoURL
+                  ? <img src={user.photoURL} alt="" className="hamburger-avatar" />
+                  : <div className="hamburger-avatar-placeholder" />}
+                <div className="hamburger-user-info">
+                  <span className="hamburger-user-name">{user.displayName || '사용자'}</span>
+                  <span className="hamburger-user-email">{user.email}</span>
+                </div>
               </div>
-            </div>
+            ) : null}
             {user && (
               <button className="hamburger-item" onClick={close(onRegister)}>
                 <span className="hamburger-item-icon"><IconPlus /></span> 분실물 등록
@@ -129,9 +140,15 @@ export default function Header({ onRegister, onFloorPlan, user, onLogout, darkMo
                 {darkMode ? <IconSun /> : <IconMoon />}
               </button>
             </div>
-            <button className="hamburger-item danger" onClick={close(onLogout)}>
-              <span className="hamburger-item-icon"><IconLogout /></span> 로그아웃
-            </button>
+            {user ? (
+              <button className="hamburger-item danger" onClick={close(onLogout)}>
+                <span className="hamburger-item-icon"><IconLogout /></span> 로그아웃
+              </button>
+            ) : (
+              <button className="hamburger-item" onClick={close(onLogin)}>
+                <span className="hamburger-item-icon"><IconLogout /></span> 로그인
+              </button>
+            )}
             <div className="bottom-sheet-handle" />
           </div>
         </>

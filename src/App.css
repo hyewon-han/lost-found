@@ -1532,6 +1532,22 @@
   background: #cbd5e1;
   cursor: default;
 }
+.comment-login-prompt {
+  width: 100%;
+  padding: 10px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2563eb;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.comment-login-prompt:hover { background: #dbeafe; }
+html.dark .comment-login-prompt { background: #1e293b; border-color: #334155; color: #93c5fd; }
+html.dark .comment-login-prompt:hover { background: #1e3a6e; }
 
 /* === Floor Plan Modal === */
 .floorplan-modal {

@@ -54,6 +54,7 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dark") === "1");
 
   useEffect(() => {
@@ -211,14 +212,16 @@ export default function App() {
   };
 
   if (user === undefined) return <div className="loading-state"><div className="spinner" /></div>;
-  if (!user) return <LoginScreen onError={setAuthError} errorMessage={authError} />;
+
+  const requireAuth = (fn) => () => user ? fn() : setShowLogin(true);
 
   return (
     <div className="app">
       <Header
-        onRegister={() => setShowRegister(true)}
+        onRegister={requireAuth(() => setShowRegister(true))}
         onFloorPlan={() => setShowFloorPlan(true)}
         user={user}
+        onLogin={() => setShowLogin(true)}
         onLogout={() => signOut(auth)}
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((v) => !v)}
@@ -327,7 +330,7 @@ export default function App() {
             </p>
             <button
               className="btn-primary"
-              onClick={() => setShowRegister(true)}
+              onClick={requireAuth(() => setShowRegister(true))}
             >
               분실물 등록하기
             </button>
@@ -367,11 +370,20 @@ export default function App() {
           onResolve={resolveItem}
           onDelete={deleteItem}
           onEdit={(item) => { setEditItem(item); setSelectedItem(null); }}
-          currentUserEmail={user.email}
-          currentUserName={user.displayName || user.email}
-          currentUserPhoto={user.photoURL || null}
-          isAdmin={ADMINS.includes(user.email)}
+          currentUserEmail={user?.email ?? null}
+          currentUserName={user?.displayName || user?.email || null}
+          currentUserPhoto={user?.photoURL ?? null}
+          isAdmin={user ? ADMINS.includes(user.email) : false}
+          onLoginRequest={() => setShowLogin(true)}
         />
+      )}
+
+      {showLogin && (
+        <div className="modal-overlay" onClick={() => setShowLogin(false)}>
+          <div onClick={e => e.stopPropagation()}>
+            <LoginScreen onError={setAuthError} errorMessage={authError} onClose={() => setShowLogin(false)} />
+          </div>
+        </div>
       )}
 
       {showTopBtn && (

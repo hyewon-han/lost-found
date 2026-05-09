@@ -16,7 +16,7 @@ function formatTime(ts) {
   return `${Math.floor(diff / 86400)}일 전`
 }
 
-export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, currentUserName, currentUserPhoto, isAdmin }) {
+export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, currentUserName, currentUserPhoto, isAdmin, onLoginRequest }) {
   const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation, createdAt } = item
 
   const createdAtStr = (() => {
@@ -170,19 +170,25 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
               ))}
               <div ref={bottomRef} />
             </div>
-            <form className="comment-form" onSubmit={handleAddComment}>
-              <input
-                className="comment-input"
-                type="text"
-                placeholder="댓글을 입력하세요"
-                value={commentText}
-                onChange={e => setCommentText(e.target.value)}
-                maxLength={200}
-              />
-              <button className="comment-submit" type="submit" disabled={submitting || !commentText.trim()}>
-                등록
+            {currentUserEmail ? (
+              <form className="comment-form" onSubmit={handleAddComment}>
+                <input
+                  className="comment-input"
+                  type="text"
+                  placeholder="댓글을 입력하세요"
+                  value={commentText}
+                  onChange={e => setCommentText(e.target.value)}
+                  maxLength={200}
+                />
+                <button className="comment-submit" type="submit" disabled={submitting || !commentText.trim()}>
+                  등록
+                </button>
+              </form>
+            ) : (
+              <button className="comment-login-prompt" onClick={onLoginRequest}>
+                로그인하고 댓글 달기
               </button>
-            </form>
+            )}
           </div>
         </div>
 

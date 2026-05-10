@@ -27,6 +27,7 @@ import DetailModal from "./components/DetailModal";
 import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
+import { Toaster, toast } from "sonner";
 import "./App.css";
 
 const ADMINS = ["hw1635@inchang.hs.kr"];
@@ -61,12 +62,6 @@ export default function App() {
     document.documentElement.classList.toggle("dark", darkMode);
     localStorage.setItem("dark", darkMode ? "1" : "0");
   }, [darkMode]);
-  const [toast, setToast] = useState(null);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type })
-    setTimeout(() => setToast(null), 2500)
-  }
 
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 100);
@@ -147,7 +142,7 @@ export default function App() {
       createdAt: serverTimestamp(),
     });
     setShowRegister(false);
-    showToast("게시글이 등록되었습니다.");
+    toast.success("게시글이 등록되었습니다.");
     return null;
   };
 
@@ -168,7 +163,7 @@ export default function App() {
     await updateDoc(doc(db, "lostItems", editItem.id), updates);
     setSelectedItem((prev) => prev ? { ...prev, ...updates } : null);
     setEditItem(null);
-    showToast("게시글이 수정되었습니다.");
+    toast.success("게시글이 수정되었습니다.");
   };
 
   const resolveItem = async (id) => {
@@ -185,7 +180,7 @@ export default function App() {
     }
     await deleteDoc(doc(db, "lostItems", id));
     setSelectedItem(null);
-    showToast("게시글이 삭제되었습니다.", "error");
+    toast.error("게시글이 삭제되었습니다.");
   };
 
   const filteredItems = items.filter((item) => {
@@ -395,11 +390,12 @@ export default function App() {
         </button>
       )}
 
-      {toast && (
-        <div className={`toast toast-${toast.type}`}>
-          {toast.type === 'success' ? '✓' : '✕'} {toast.message}
-        </div>
-      )}
+      <Toaster
+        position="bottom-center"
+        richColors
+        theme={darkMode ? "dark" : "light"}
+        toastOptions={{ style: { fontFamily: 'inherit' } }}
+      />
 
       <footer className="footer">
         <div>

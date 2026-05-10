@@ -75,9 +75,9 @@ export default function RegisterModal({
       const result = await analyzeItemImage(file);
       setForm((prev) => ({
         ...prev,
-        title: prev.title || result.title,
+        title: result.title || prev.title,
         category: result.category,
-        description: prev.description || result.description,
+        description: result.description || prev.description,
       }));
       setAiMessage("✨ AI가 정보를 자동으로 채웠어요. 확인 후 수정해주세요.");
     } catch {

@@ -175,7 +175,7 @@ export default function RegisterModal({
               <label className="form-label">사진 (선택)</label>
               <p className="form-hint">
                 {form.type === "found"
-                  ? "물건 전체가 잘 보이게 찍어주세요. (귀중품은 일부 가려도 좋습니다.)"
+                  ? "사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요. 물건 전체가 잘 보이게 찍어주세요."
                   : "사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요."}
               </p>
               <input

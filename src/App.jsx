@@ -424,32 +424,32 @@ export default function App() {
 
       <footer className="footer">
         {!isStandalone && (
-          <button
-            className="footer-install-btn"
-            onClick={async () => {
-              if (installPrompt) {
-                installPrompt.prompt();
-                const { outcome } = await installPrompt.userChoice;
-                if (outcome === 'accepted') setInstallPrompt(null);
-              } else if (isIOS) {
-                setShowIosInstall(true);
-              }
-            }}
-          >
-            📲 {isIOS ? '홈 화면에 추가' : '앱 설치'}
-          </button>
+          <div className="footer-install-wrap">
+            <p className="footer-install-desc">앱으로 설치하면 더 빠르고 편리하게 이용할 수 있어요</p>
+            <button
+              className="footer-install-btn"
+              onClick={async () => {
+                if (installPrompt) {
+                  installPrompt.prompt();
+                  const { outcome } = await installPrompt.userChoice;
+                  if (outcome === 'accepted') setInstallPrompt(null);
+                } else if (isIOS) {
+                  setShowIosInstall(true);
+                }
+              }}
+            >
+              📲 {isIOS ? '홈 화면에 추가' : '앱 설치'}
+            </button>
+          </div>
         )}
-        <div>
+        <div className="footer-meta">
           <span className="footer-name">lost-found v1.1</span>
           <span className="footer-divider"> · </span>
           <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
             hw1635@inchang.hs.kr
           </a>
-        </div>
-        <div>
-          <span className="footer-copy">
-            Copyright ⓒ hyewon_han All Rights Reserved
-          </span>
+          <span className="footer-divider"> · </span>
+          <span className="footer-copy">Copyright ⓒ hyewon_han</span>
         </div>
       </footer>
     </div>

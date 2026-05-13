@@ -423,13 +423,6 @@ export default function App() {
       )}
 
       <footer className="footer">
-        <div>
-          <span className="footer-name">lost-found v1.1</span>
-          <span className="footer-divider"> · </span>
-          <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
-            hw1635@inchang.hs.kr
-          </a>
-        </div>
         {!isStandalone && (
           <button
             className="footer-install-btn"
@@ -446,6 +439,13 @@ export default function App() {
             📲 {isIOS ? '홈 화면에 추가' : '앱 설치'}
           </button>
         )}
+        <div>
+          <span className="footer-name">lost-found v1.1</span>
+          <span className="footer-divider"> · </span>
+          <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
+            hw1635@inchang.hs.kr
+          </a>
+        </div>
         <div>
           <span className="footer-copy">
             Copyright ⓒ hyewon_han All Rights Reserved

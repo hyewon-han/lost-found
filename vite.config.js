@@ -10,7 +10,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: '인창고 분실물 센터',
-        short_name: '분실물센터',
+        short_name: '인창고 분실물 센터',
         description: '인창고등학교 분실물·습득물 등록 및 조회 서비스',
         start_url: '/',
         display: 'standalone',

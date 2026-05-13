@@ -2,6 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock } from './icons'
+import { shareItem } from '../utils/kakaoShare'
+
+const IconKakao = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 3C6.477 3 2 6.582 2 11c0 2.8 1.63 5.267 4.098 6.77l-.974 3.617a.25.25 0 0 0 .373.279L9.824 19.2A11.45 11.45 0 0 0 12 19c5.523 0 10-3.582 10-8s-4.477-8-10-8z"/>
+  </svg>
+)
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 
@@ -196,7 +203,10 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
           {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
           {isAuthor && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
           <div style={{ flex: 1 }} />
-          <button className="btn-secondary" style={(!isAuthor && !isAdmin) ? { flex: 1 } : {}} onClick={onClose}>닫기</button>
+          <button className="btn-kakao" onClick={() => shareItem(item)}>
+            <IconKakao /> 공유
+          </button>
+          <button className="btn-secondary" onClick={onClose}>닫기</button>
           {isAuthor && !resolved && (
             <button className="btn-success" onClick={() => onResolve(id)}>
               찾았어요! ✓

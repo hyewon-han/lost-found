@@ -691,6 +691,23 @@
   background: #15803d;
 }
 
+.btn-kakao {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  background: #FEE500;
+  color: #191919;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-kakao:hover { background: #F0D900; }
+
 .btn-danger {
   background: #fee2e2;
   color: #dc2626;
@@ -1348,7 +1365,8 @@ html.dark .ios-install-steps { color: #94a3b8; }
   .modal-footer .btn-primary,
   .modal-footer .btn-secondary,
   .modal-footer .btn-success,
-  .modal-footer .btn-danger {
+  .modal-footer .btn-danger,
+  .modal-footer .btn-kakao {
     flex: 1 1 calc(50% - 6px);
     min-width: 0;
     padding: 10px 8px;

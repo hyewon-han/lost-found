@@ -27,6 +27,7 @@ import DetailModal from "./components/DetailModal";
 import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
+import { initKakao } from "./utils/kakaoShare";
 import { Toaster, toast } from "sonner";
 import "./App.css";
 
@@ -83,6 +84,23 @@ export default function App() {
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
+
+  useEffect(() => {
+    initKakao();
+  }, []);
+
+  // 딥링크: ?item=ID 로 접속 시 해당 게시글 바로 오픈
+  useEffect(() => {
+    if (items.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("item");
+    if (!itemId) return;
+    const found = items.find((i) => i.id === itemId);
+    if (found) {
+      setSelectedItem(found);
+      window.history.replaceState({}, "", "/");
+    }
+  }, [items]);
 
   useEffect(() => {
     const isModalOpen =

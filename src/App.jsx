@@ -28,6 +28,7 @@ import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
 import { initKakao } from "./utils/kakaoShare";
+import { useRegisterSW } from "virtual:pwa-register/react";
 import { Toaster, toast } from "sonner";
 import "./App.css";
 
@@ -43,6 +44,19 @@ export const CATEGORIES = [
 ];
 
 export default function App() {
+  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
+
+  useEffect(() => {
+    if (!needRefresh) return;
+    toast('새 버전이 있어요!', {
+      duration: Infinity,
+      action: {
+        label: '업데이트',
+        onClick: () => updateServiceWorker(true),
+      },
+    });
+  }, [needRefresh]);
+
   const [user, setUser] = useState(undefined);
   const [authError, setAuthError] = useState("");
   const [items, setItems] = useState([]);

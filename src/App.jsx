@@ -57,6 +57,10 @@ export default function App() {
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dark") === "1");
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showIosInstall, setShowIosInstall] = useState(false);
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -67,6 +71,12 @@ export default function App() {
     const onScroll = () => setShowTopBtn(window.scrollY > 100);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setInstallPrompt(e); };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
   useEffect(() => {
@@ -396,6 +406,44 @@ export default function App() {
         theme={darkMode ? "dark" : "light"}
         toastOptions={{ style: { fontFamily: 'inherit' } }}
       />
+
+      {!isStandalone && (installPrompt || isIOS) && (
+        <div className="install-banner">
+          <div className="install-banner-text">
+            <span className="install-banner-icon">📲</span>
+            <span>앱으로 설치하면 더 편리하게 이용할 수 있어요</span>
+          </div>
+          <button
+            className="install-banner-btn"
+            onClick={async () => {
+              if (installPrompt) {
+                installPrompt.prompt();
+                const { outcome } = await installPrompt.userChoice;
+                if (outcome === 'accepted') setInstallPrompt(null);
+              } else {
+                setShowIosInstall(true);
+              }
+            }}
+          >
+            {isIOS ? '홈 화면에 추가' : '앱 설치'}
+          </button>
+        </div>
+      )}
+
+      {showIosInstall && (
+        <div className="modal-overlay" onClick={() => setShowIosInstall(false)}>
+          <div className="ios-install-modal" onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setShowIosInstall(false)}>✕</button>
+            <div className="ios-install-icon">📲</div>
+            <h3 className="ios-install-title">홈 화면에 추가하기</h3>
+            <ol className="ios-install-steps">
+              <li>Safari 하단의 <strong>공유 버튼</strong> (□↑) 을 탭하세요</li>
+              <li>스크롤을 내려 <strong>"홈 화면에 추가"</strong> 를 선택하세요</li>
+              <li><strong>"추가"</strong> 버튼을 탭하면 설치 완료!</li>
+            </ol>
+          </div>
+        </div>
+      )}
 
       <footer className="footer">
         <div>

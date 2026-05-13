@@ -196,7 +196,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
           {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
           {isAuthor && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
           <div style={{ flex: 1 }} />
-          <button className="btn-secondary" onClick={onClose}>닫기</button>
+          <button className="btn-secondary" style={(!isAuthor && !isAdmin) ? { flex: 1 } : {}} onClick={onClose}>닫기</button>
           {isAuthor && !resolved && (
             <button className="btn-success" onClick={() => onResolve(id)}>
               찾았어요! ✓

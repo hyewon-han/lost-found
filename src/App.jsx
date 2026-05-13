@@ -438,7 +438,7 @@ export default function App() {
                 installPrompt.prompt();
                 const { outcome } = await installPrompt.userChoice;
                 if (outcome === 'accepted') setInstallPrompt(null);
-              } else {
+              } else if (isIOS) {
                 setShowIosInstall(true);
               }
             }}

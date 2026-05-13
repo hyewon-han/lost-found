@@ -407,31 +407,8 @@ export default function App() {
         toastOptions={{ style: { fontFamily: 'inherit' } }}
       />
 
-      {!isStandalone && (installPrompt || isIOS) && (
-        <div className="install-banner">
-          <div className="install-banner-text">
-            <span className="install-banner-icon">📲</span>
-            <span>앱으로 설치하면 더 편리하게 이용할 수 있어요</span>
-          </div>
-          <button
-            className="install-banner-btn"
-            onClick={async () => {
-              if (installPrompt) {
-                installPrompt.prompt();
-                const { outcome } = await installPrompt.userChoice;
-                if (outcome === 'accepted') setInstallPrompt(null);
-              } else {
-                setShowIosInstall(true);
-              }
-            }}
-          >
-            {isIOS ? '홈 화면에 추가' : '앱 설치'}
-          </button>
-        </div>
-      )}
-
       {showIosInstall && (
-        <div className="modal-overlay" onClick={() => setShowIosInstall(false)}>
+        <div className="modal-overlay modal-overlay-center" onClick={() => setShowIosInstall(false)}>
           <div className="ios-install-modal" onClick={e => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setShowIosInstall(false)}>✕</button>
             <div className="ios-install-icon">📲</div>
@@ -453,6 +430,22 @@ export default function App() {
             hw1635@inchang.hs.kr
           </a>
         </div>
+        {!isStandalone && (
+          <button
+            className="footer-install-btn"
+            onClick={async () => {
+              if (installPrompt) {
+                installPrompt.prompt();
+                const { outcome } = await installPrompt.userChoice;
+                if (outcome === 'accepted') setInstallPrompt(null);
+              } else {
+                setShowIosInstall(true);
+              }
+            }}
+          >
+            📲 {isIOS ? '홈 화면에 추가' : '앱 설치'}
+          </button>
+        )}
         <div>
           <span className="footer-copy">
             Copyright ⓒ hyewon_han All Rights Reserved

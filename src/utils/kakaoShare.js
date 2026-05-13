@@ -10,24 +10,31 @@ export function initKakao() {
 }
 
 export function shareItem(item) {
-  if (!window.Kakao?.Share) return
-  const { id, type, title, category, location, date, image } = item
+  if (!window.Kakao?.Share) {
+    console.warn('Kakao.Share not available, isInitialized:', window.Kakao?.isInitialized())
+    return
+  }
+  const { id, type, title, category, location, date } = item
   const typeLabel = type === 'lost' ? '분실물' : '습득물'
   const itemUrl = `${BASE_URL}/?item=${id}`
 
-  window.Kakao.Share.sendDefault({
-    objectType: 'feed',
-    content: {
-      title: `[${typeLabel}] ${title}`,
-      description: `${category} · ${location} · ${date}`,
-      imageUrl: image || OG_IMAGE,
-      link: { mobileWebUrl: itemUrl, webUrl: itemUrl },
-    },
-    buttons: [
-      {
-        title: '자세히 보기',
+  try {
+    window.Kakao.Share.sendDefault({
+      objectType: 'feed',
+      content: {
+        title: `[${typeLabel}] ${title}`,
+        description: `${category} · ${location} · ${date}`,
+        imageUrl: OG_IMAGE,
         link: { mobileWebUrl: itemUrl, webUrl: itemUrl },
       },
-    ],
-  })
+      buttons: [
+        {
+          title: '자세히 보기',
+          link: { mobileWebUrl: itemUrl, webUrl: itemUrl },
+        },
+      ],
+    })
+  } catch (e) {
+    console.error('Kakao share error:', e)
+  }
 }

@@ -56,11 +56,13 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dark") === "1");
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("dark") === "1",
+  );
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -74,15 +76,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handler = (e) => { e.preventDefault(); setInstallPrompt(e); };
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
   useEffect(() => {
-    const isModalOpen = showRegister || !!selectedItem || !!editItem || showFloorPlan;
-    document.body.style.overflow = isModalOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    const isModalOpen =
+      showRegister || !!selectedItem || !!editItem || showFloorPlan;
+    document.body.style.overflow = isModalOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [showRegister, selectedItem, editItem, showFloorPlan]);
 
   useEffect(() => {
@@ -90,7 +98,9 @@ export default function App() {
       if (u && !u.email.endsWith("@inchang.hs.kr")) {
         signOut(auth);
         setUser(null);
-        setAuthError("인창고등학교 계정(@inchang.hs.kr)으로만 로그인할 수 있습니다.");
+        setAuthError(
+          "인창고등학교 계정(@inchang.hs.kr)으로만 로그인할 수 있습니다.",
+        );
       } else {
         setUser(u ?? null);
         if (u) setShowLogin(false);
@@ -99,16 +109,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!user) return
-    registerFcmToken(user.uid)
-    let unsubscribe
+    if (!user) return;
+    registerFcmToken(user.uid);
+    let unsubscribe;
     onForegroundMessage(({ title, body }) => {
-      if (Notification.permission === 'granted') {
-        new Notification(title ?? '분실물 알림', { body, icon: '/favicon.svg' })
+      if (Notification.permission === "granted") {
+        new Notification(title ?? "분실물 알림", {
+          body,
+          icon: "/favicon.svg",
+        });
       }
-    }).then(unsub => { unsubscribe = unsub })
-    return () => { if (unsubscribe) unsubscribe() }
-  }, [user])
+    }).then((unsub) => {
+      unsubscribe = unsub;
+    });
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [user]);
 
   useEffect(() => {
     const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"));
@@ -167,18 +184,20 @@ export default function App() {
       updates.image = await getDownloadURL(storageRef);
       updates.imagePath = imagePath;
       if (editItem.imagePath) {
-        try { await deleteObject(ref(storage, editItem.imagePath)) } catch {}
+        try {
+          await deleteObject(ref(storage, editItem.imagePath));
+        } catch {}
       }
     }
     await updateDoc(doc(db, "lostItems", editItem.id), updates);
-    setSelectedItem((prev) => prev ? { ...prev, ...updates } : null);
+    setSelectedItem((prev) => (prev ? { ...prev, ...updates } : null));
     setEditItem(null);
     toast.success("게시글이 수정되었습니다.");
   };
 
   const resolveItem = async (id) => {
     await updateDoc(doc(db, "lostItems", id), { resolved: true });
-    setSelectedItem((prev) => prev ? { ...prev, resolved: true } : null);
+    setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null));
   };
 
   const deleteItem = async (id) => {
@@ -217,9 +236,14 @@ export default function App() {
     resolved: items.filter((i) => i.resolved).length,
   };
 
-  if (user === undefined) return <div className="loading-state"><div className="spinner" /></div>;
+  if (user === undefined)
+    return (
+      <div className="loading-state">
+        <div className="spinner" />
+      </div>
+    );
 
-  const requireAuth = (fn) => () => user ? fn() : setShowLogin(true);
+  const requireAuth = (fn) => () => (user ? fn() : setShowLogin(true));
 
   return (
     <div className="app">
@@ -375,7 +399,10 @@ export default function App() {
           onClose={() => setSelectedItem(null)}
           onResolve={resolveItem}
           onDelete={deleteItem}
-          onEdit={(item) => { setEditItem(item); setSelectedItem(null); }}
+          onEdit={(item) => {
+            setEditItem(item);
+            setSelectedItem(null);
+          }}
           currentUserEmail={user?.email ?? null}
           currentUserName={user?.displayName || user?.email || null}
           currentUserPhoto={user?.photoURL ?? null}
@@ -385,16 +412,39 @@ export default function App() {
       )}
 
       {showLogin && (
-        <div className="modal-overlay modal-overlay-center" onClick={() => setShowLogin(false)}>
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }} onClick={e => e.stopPropagation()}>
-            <LoginScreen onError={setAuthError} errorMessage={authError} onClose={() => setShowLogin(false)} />
+        <div
+          className="modal-overlay modal-overlay-center"
+          onClick={() => setShowLogin(false)}
+        >
+          <div
+            style={{ width: "100%", display: "flex", justifyContent: "center" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <LoginScreen
+              onError={setAuthError}
+              errorMessage={authError}
+              onClose={() => setShowLogin(false)}
+            />
           </div>
         </div>
       )}
 
       {showTopBtn && (
-        <button className="btn-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="맨 위로">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <button
+          className="btn-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="맨 위로"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="3,12 9,6 15,12" />
           </svg>
         </button>
@@ -404,19 +454,36 @@ export default function App() {
         position="bottom-center"
         richColors
         theme={darkMode ? "dark" : "light"}
-        toastOptions={{ style: { fontFamily: 'inherit' } }}
+        toastOptions={{ style: { fontFamily: "inherit" } }}
       />
 
       {showIosInstall && (
-        <div className="modal-overlay modal-overlay-center" onClick={() => setShowIosInstall(false)}>
-          <div className="ios-install-modal" onClick={e => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setShowIosInstall(false)}>✕</button>
+        <div
+          className="modal-overlay modal-overlay-center"
+          onClick={() => setShowIosInstall(false)}
+        >
+          <div
+            className="ios-install-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="modal-close"
+              onClick={() => setShowIosInstall(false)}
+            >
+              ✕
+            </button>
             <div className="ios-install-icon">📲</div>
             <h3 className="ios-install-title">홈 화면에 추가하기</h3>
             <ol className="ios-install-steps">
-              <li>Safari 하단의 <strong>공유 버튼</strong> (□↑) 을 탭하세요</li>
-              <li>스크롤을 내려 <strong>"홈 화면에 추가"</strong> 를 선택하세요</li>
-              <li><strong>"추가"</strong> 버튼을 탭하면 설치 완료!</li>
+              <li>
+                Safari 하단의 <strong>공유 버튼</strong> (□↑) 을 탭하세요
+              </li>
+              <li>
+                스크롤을 내려 <strong>"홈 화면에 추가"</strong> 를 선택하세요
+              </li>
+              <li>
+                <strong>"추가"</strong> 버튼을 탭하면 설치 완료!
+              </li>
             </ol>
           </div>
         </div>
@@ -425,31 +492,32 @@ export default function App() {
       <footer className="footer">
         {!isStandalone && (
           <div className="footer-install-wrap">
-            <p className="footer-install-desc">앱으로 설치하면 더 빠르고 편리하게 이용할 수 있어요</p>
+            {/* <p className="footer-install-desc">앱으로 설치하면 더 빠르고 편리하게 이용할 수 있어요</p> */}
             <button
               className="footer-install-btn"
               onClick={async () => {
                 if (installPrompt) {
                   installPrompt.prompt();
                   const { outcome } = await installPrompt.userChoice;
-                  if (outcome === 'accepted') setInstallPrompt(null);
+                  if (outcome === "accepted") setInstallPrompt(null);
                 } else if (isIOS) {
                   setShowIosInstall(true);
                 }
               }}
             >
-              📲 {isIOS ? '홈 화면에 추가' : '앱 설치'}
+              📲 {isIOS ? "홈 화면에 추가" : "앱 설치"}
             </button>
           </div>
         )}
-        <div className="footer-meta">
+        <div>
           <span className="footer-name">lost-found v1.1</span>
           <span className="footer-divider"> · </span>
           <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
             hw1635@inchang.hs.kr
           </a>
-          <span className="footer-divider"> · </span>
-          <span className="footer-copy">Copyright ⓒ hyewon_han</span>
+        </div>
+        <div>
+          <span className="footer-copy">Copyright ⓒ hyewon_han All Rights Reserved</span>
         </div>
       </footer>
     </div>

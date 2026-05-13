@@ -28,7 +28,6 @@ import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
 import { initKakao } from "./utils/kakaoShare";
-import { useRegisterSW } from "virtual:pwa-register/react";
 import { Toaster, toast } from "sonner";
 import "./App.css";
 
@@ -44,19 +43,6 @@ export const CATEGORIES = [
 ];
 
 export default function App() {
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
-
-  useEffect(() => {
-    if (!needRefresh) return;
-    toast('새 버전이 있어요!', {
-      duration: Infinity,
-      action: {
-        label: '업데이트',
-        onClick: () => updateServiceWorker(true),
-      },
-    });
-  }, [needRefresh]);
-
   const [user, setUser] = useState(undefined);
   const [authError, setAuthError] = useState("");
   const [items, setItems] = useState([]);
@@ -101,6 +87,21 @@ export default function App() {
 
   useEffect(() => {
     initKakao();
+  }, []);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let refreshing = false;
+    const handleControllerChange = () => {
+      if (refreshing) return;
+      refreshing = true;
+      toast('새 버전으로 업데이트됐어요!', {
+        duration: Infinity,
+        action: { label: '새로고침', onClick: () => window.location.reload() },
+      });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
   }, []);
 
   // 딥링크: ?item=ID 로 접속 시 해당 게시글 바로 오픈

@@ -1,9 +1,11 @@
 const BASE_URL = 'https://inchang-lost-found.vercel.app'
 const OG_IMAGE = `${BASE_URL}/og-image.png`
 
+const KAKAO_KEY = import.meta.env.VITE_KAKAO_JS_KEY || '6c9b92080442d77c5f315b0bd2950388'
+
 export function initKakao() {
   if (window.Kakao && !window.Kakao.isInitialized()) {
-    window.Kakao.init(import.meta.env.VITE_KAKAO_JS_KEY)
+    window.Kakao.init(KAKAO_KEY)
   }
 }
 

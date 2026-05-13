@@ -694,6 +694,7 @@
 .btn-kakao {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 8px 14px;
   background: #FEE500;

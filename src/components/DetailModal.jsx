@@ -201,7 +201,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
 
         <div className="modal-footer">
           {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
-          {isAuthor && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
+          {(isAuthor || isAdmin) && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
           <div style={{ flex: 1 }} />
           <button className="btn-kakao" onClick={() => shareItem(item)}>
             <IconKakao /> 공유

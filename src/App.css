@@ -766,6 +766,12 @@
   font-weight: 700;
 }
 
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .modal-close {
   background: none;
   border: none;
@@ -783,6 +789,24 @@
 .modal-close:hover {
   background: #f1f5f9;
   color: #1e293b;
+}
+
+.modal-share {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.modal-share:hover {
+  background: #FEE500;
+  color: #191919;
 }
 
 .modal form {
@@ -1366,8 +1390,7 @@ html.dark .ios-install-steps { color: #94a3b8; }
   .modal-footer .btn-primary,
   .modal-footer .btn-secondary,
   .modal-footer .btn-success,
-  .modal-footer .btn-danger,
-  .modal-footer .btn-kakao {
+  .modal-footer .btn-danger {
     flex: 1 1 calc(50% - 6px);
     min-width: 0;
     padding: 10px 8px;
@@ -1872,6 +1895,8 @@ html.dark .modal-header h2 { color: #f1f5f9; }
 html.dark .modal-footer { border-top-color: #334155; }
 html.dark .modal-close { color: #94a3b8; }
 html.dark .modal-close:hover { background: #334155; color: #f1f5f9; }
+html.dark .modal-share { color: #94a3b8; }
+html.dark .modal-share:hover { background: #FEE500; color: #191919; }
 
 html.dark .form-label { color: #cbd5e1; }
 html.dark .form-input,

@@ -76,7 +76,12 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             <span className={`badge badge-${type}`}>{TYPE_LABEL[type]}</span>
             {resolved && <span className="badge badge-resolved">해결됨</span>}
           </div>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <div className="modal-header-actions">
+            <button className="modal-share" onClick={() => shareItem(item)} aria-label="카카오로 공유">
+              <IconKakao />
+            </button>
+            <button className="modal-close" onClick={onClose}>✕</button>
+          </div>
         </div>
 
         <div className="modal-body">
@@ -203,9 +208,6 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
           {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>}
           {(isAuthor || isAdmin) && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
           <div style={{ flex: 1 }} />
-          <button className="btn-kakao" onClick={() => shareItem(item)}>
-            <IconKakao /> 공유
-          </button>
           <button className="btn-secondary" onClick={onClose}>닫기</button>
           {isAuthor && !resolved && (
             <button className="btn-success" onClick={() => onResolve(id)}>

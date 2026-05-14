@@ -696,7 +696,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 8px 14px;
+  padding: 10px 20px;
   background: #FEE500;
   color: #191919;
   border: none;
@@ -1372,7 +1372,9 @@ html.dark .ios-install-steps { color: #94a3b8; }
     min-width: 0;
     padding: 10px 8px;
     font-size: 13px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .modal-body {
     padding: 16px;

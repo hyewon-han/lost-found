@@ -1918,6 +1918,8 @@ html.dark .type-option {
 }
 html.dark .type-option span:nth-child(2) { color: #f1f5f9; }
 html.dark .type-option:hover { background: #1e293b; border-color: #475569; }
+html.dark .type-option.active.lost { background: #3b0a0a; border-color: #dc2626; }
+html.dark .type-option.active.found { background: #052e16; border-color: #16a34a; }
 
 html.dark .detail-info { background: #0f172a; }
 html.dark .detail-title { color: #f1f5f9; }

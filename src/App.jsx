@@ -118,6 +118,18 @@ export default function App() {
   }, [items]);
 
   useEffect(() => {
+    if (selectedItem) {
+      window.history.pushState({ modal: 'detail' }, '');
+    }
+  }, [selectedItem?.id]);
+
+  useEffect(() => {
+    const handler = () => setSelectedItem(null);
+    window.addEventListener('popstate', handler);
+    return () => window.removeEventListener('popstate', handler);
+  }, []);
+
+  useEffect(() => {
     const isModalOpen =
       showRegister || !!selectedItem || !!editItem || showFloorPlan;
     document.body.style.overflow = isModalOpen ? "hidden" : "";
@@ -233,6 +245,14 @@ export default function App() {
     setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null));
   };
 
+  const closeDetail = () => {
+    if (window.history.state?.modal === 'detail') {
+      window.history.back();
+    } else {
+      setSelectedItem(null);
+    }
+  };
+
   const deleteItem = async (id) => {
     const item = items.find((i) => i.id === id);
     if (item?.imagePath) {
@@ -241,7 +261,7 @@ export default function App() {
       } catch {}
     }
     await deleteDoc(doc(db, "lostItems", id));
-    setSelectedItem(null);
+    closeDetail();
     toast.error("게시글이 삭제되었습니다.");
   };
 
@@ -429,12 +449,12 @@ export default function App() {
       {selectedItem && (
         <DetailModal
           item={selectedItem}
-          onClose={() => setSelectedItem(null)}
+          onClose={closeDetail}
           onResolve={resolveItem}
           onDelete={deleteItem}
           onEdit={(item) => {
             setEditItem(item);
-            setSelectedItem(null);
+            closeDetail();
           }}
           currentUserEmail={user?.email ?? null}
           currentUserName={user?.displayName || user?.email || null}

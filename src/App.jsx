@@ -28,6 +28,8 @@ import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
 import { initKakao } from "./utils/kakaoShare";
+import { findMatches } from "./utils/geminiMatch";
+import MatchModal from "./components/MatchModal";
 import { Toaster, toast } from "sonner";
 import "./App.css";
 
@@ -62,6 +64,7 @@ export default function App() {
   );
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
+  const [matchResults, setMatchResults] = useState(null);
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
 
@@ -215,6 +218,20 @@ export default function App() {
     });
     setShowRegister(false);
     toast.success("게시글이 등록되었습니다.");
+
+    const newItem = { ...data, image };
+    const oppositeType = data.type === 'lost' ? 'found' : 'lost';
+    const candidates = items.filter(i => i.type === oppositeType && !i.resolved);
+    if (candidates.length > 0) {
+      findMatches(newItem, candidates).then(results => {
+        if (results.length === 0) return;
+        const matched = results
+          .map(r => ({ ...r, item: candidates.find(c => c.id === r.id) }))
+          .filter(r => r.item);
+        if (matched.length > 0) setMatchResults(matched);
+      });
+    }
+
     return null;
   };
 
@@ -461,6 +478,14 @@ export default function App() {
           currentUserPhoto={user?.photoURL ?? null}
           isAdmin={user ? ADMINS.includes(user.email) : false}
           onLoginRequest={() => setShowLogin(true)}
+        />
+      )}
+
+      {matchResults && (
+        <MatchModal
+          matches={matchResults}
+          onSelectItem={setSelectedItem}
+          onClose={() => setMatchResults(null)}
         />
       )}
 

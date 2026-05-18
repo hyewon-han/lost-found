@@ -158,7 +158,7 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
-    registerFcmToken(user.uid);
+    registerFcmToken(user.uid, user.email);
     let unsubscribe;
     onForegroundMessage(({ title, body }) => {
       if (Notification.permission === "granted") {

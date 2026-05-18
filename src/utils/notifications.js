@@ -9,7 +9,7 @@ async function getMessagingInstance() {
   return getMessaging(app)
 }
 
-export async function registerFcmToken(userId) {
+export async function registerFcmToken(userId, email) {
   try {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) return null
     const messaging = await getMessagingInstance()
@@ -23,7 +23,7 @@ export async function registerFcmToken(userId) {
     const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg })
     if (!token) return null
 
-    await setDoc(doc(db, 'fcmTokens', userId), { token, updatedAt: new Date().toISOString() })
+    await setDoc(doc(db, 'fcmTokens', userId), { token, email: email ?? null, updatedAt: new Date().toISOString() })
     return token
   } catch (e) {
     console.warn('FCM 토큰 등록 실패:', e)

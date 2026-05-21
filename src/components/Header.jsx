@@ -244,7 +244,7 @@ export default function Header({
               </span>{" "}
               각실 배치도
             </button>
-            <button className="hamburger-item" onClick={onToggleDark}>
+            <button className="hamburger-item" onClick={close(onToggleDark)}>
               <span className="hamburger-item-icon">
                 {darkMode ? <IconSun /> : <IconMoon />}
               </span>

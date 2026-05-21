@@ -28,6 +28,8 @@ import FloorPlanModal from "./components/FloorPlanModal";
 import { resizeImage } from "./utils/resizeImage";
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications";
 import { initKakao } from "./utils/kakaoShare";
+import { findMatches } from "./utils/geminiMatch";
+import MatchModal from "./components/MatchModal";
 import { Toaster, toast } from "sonner";
 import "./App.css";
 
@@ -62,6 +64,7 @@ export default function App() {
   );
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
+  const [matchResults, setMatchResults] = useState(null);
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
 
@@ -118,6 +121,18 @@ export default function App() {
   }, [items]);
 
   useEffect(() => {
+    if (selectedItem) {
+      window.history.pushState({ modal: 'detail' }, '');
+    }
+  }, [selectedItem?.id]);
+
+  useEffect(() => {
+    const handler = () => setSelectedItem(null);
+    window.addEventListener('popstate', handler);
+    return () => window.removeEventListener('popstate', handler);
+  }, []);
+
+  useEffect(() => {
     const isModalOpen =
       showRegister || !!selectedItem || !!editItem || showFloorPlan;
     document.body.style.overflow = isModalOpen ? "hidden" : "";
@@ -143,7 +158,7 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
-    registerFcmToken(user.uid);
+    registerFcmToken(user.uid, user.email);
     let unsubscribe;
     onForegroundMessage(({ title, body }) => {
       if (Notification.permission === "granted") {
@@ -203,6 +218,20 @@ export default function App() {
     });
     setShowRegister(false);
     toast.success("게시글이 등록되었습니다.");
+
+    const newItem = { ...data, image };
+    const oppositeType = data.type === 'lost' ? 'found' : 'lost';
+    const candidates = items.filter(i => i.type === oppositeType && !i.resolved);
+    if (candidates.length > 0) {
+      findMatches(newItem, candidates).then(results => {
+        if (results.length === 0) return;
+        const matched = results
+          .map(r => ({ ...r, item: candidates.find(c => c.id === r.id) }))
+          .filter(r => r.item);
+        if (matched.length > 0) setMatchResults(matched);
+      });
+    }
+
     return null;
   };
 
@@ -233,6 +262,14 @@ export default function App() {
     setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null));
   };
 
+  const closeDetail = () => {
+    if (window.history.state?.modal === 'detail') {
+      window.history.back();
+    } else {
+      setSelectedItem(null);
+    }
+  };
+
   const deleteItem = async (id) => {
     const item = items.find((i) => i.id === id);
     if (item?.imagePath) {
@@ -241,7 +278,7 @@ export default function App() {
       } catch {}
     }
     await deleteDoc(doc(db, "lostItems", id));
-    setSelectedItem(null);
+    closeDetail();
     toast.error("게시글이 삭제되었습니다.");
   };
 
@@ -429,18 +466,26 @@ export default function App() {
       {selectedItem && (
         <DetailModal
           item={selectedItem}
-          onClose={() => setSelectedItem(null)}
+          onClose={closeDetail}
           onResolve={resolveItem}
           onDelete={deleteItem}
           onEdit={(item) => {
             setEditItem(item);
-            setSelectedItem(null);
+            closeDetail();
           }}
           currentUserEmail={user?.email ?? null}
           currentUserName={user?.displayName || user?.email || null}
           currentUserPhoto={user?.photoURL ?? null}
           isAdmin={user ? ADMINS.includes(user.email) : false}
           onLoginRequest={() => setShowLogin(true)}
+        />
+      )}
+
+      {matchResults && (
+        <MatchModal
+          matches={matchResults}
+          onSelectItem={setSelectedItem}
+          onClose={() => setMatchResults(null)}
         />
       )}
 

@@ -550,7 +550,7 @@ export default function App() {
           </a>
         </div>
         <div>
-          <span className="footer-copy">Copyright ⓒ hyewon_han All Rights Reserved</span>
+          <span className="footer-copy">Copyright ⓒ hyewon_han with Prompt All Rights Reserved</span>
         </div>
       </footer>
     </div>

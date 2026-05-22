@@ -283,7 +283,9 @@ export default function App() {
   };
 
   const filteredItems = items.filter((item) => {
-    if (typeFilter !== "all" && item.type !== typeFilter) return false;
+    if (typeFilter === "mine") {
+      if (!user || item.authorEmail !== user.email) return false;
+    } else if (typeFilter !== "all" && item.type !== typeFilter) return false;
     if (categoryFilter !== "all" && item.category !== categoryFilter)
       return false;
     if (statusFilter === "active" && item.resolved) return false;
@@ -322,7 +324,7 @@ export default function App() {
         onFloorPlan={() => setShowFloorPlan(true)}
         user={user}
         onLogin={() => setShowLogin(true)}
-        onLogout={() => signOut(auth)}
+        onLogout={() => { signOut(auth); if (typeFilter === "mine") setTypeFilter("all"); }}
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((v) => !v)}
       />
@@ -356,6 +358,7 @@ export default function App() {
               { value: "all", label: "전체" },
               { value: "lost", label: "분실물" },
               { value: "found", label: "습득물" },
+              ...(user ? [{ value: "mine", label: "내 글" }] : []),
             ].map(({ value, label }) => (
               <button
                 key={value}

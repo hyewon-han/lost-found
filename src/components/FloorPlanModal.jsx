@@ -5,7 +5,7 @@ const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 export default function FloorPlanModal({ onClose, items = [], onSelectItem }) {
   const [tooltip, setTooltip] = useState(null)
 
-  const pinItems = items.filter(i => i.pinX != null && i.pinY != null)
+  const pinItems = items.filter(i => i.pinX != null && i.pinY != null && !i.resolved)
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -25,7 +25,7 @@ export default function FloorPlanModal({ onClose, items = [], onSelectItem }) {
             {pinItems.map(item => (
               <button
                 key={item.id}
-                className={`pin-marker pin-marker-${item.type} ${item.resolved ? 'pin-resolved' : ''}`}
+                className={`pin-marker pin-marker-${item.type}`}
                 style={{ left: `${item.pinX}%`, top: `${item.pinY}%` }}
                 onClick={e => { e.stopPropagation(); setTooltip(tooltip?.id === item.id ? null : item) }}
                 title={item.title}
@@ -43,7 +43,6 @@ export default function FloorPlanModal({ onClose, items = [], onSelectItem }) {
                 onClick={e => e.stopPropagation()}
               >
                 <span className={`badge badge-${tooltip.type}`}>{TYPE_LABEL[tooltip.type]}</span>
-                {tooltip.resolved && <span className="badge badge-resolved">해결됨</span>}
                 <p className="pin-tooltip-title">{tooltip.title}</p>
                 <p className="pin-tooltip-loc">📍 {tooltip.location}</p>
                 <button

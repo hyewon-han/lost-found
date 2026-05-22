@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { analyzeItemImage } from "../utils/analyzeImage";
 
 const LIMITS = {
@@ -105,8 +106,8 @@ export default function RegisterModal({
 
   const handleMapClick = (e) => {
     const rect = mapRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
     setPin({ x: parseFloat(x.toFixed(2)), y: parseFloat(y.toFixed(2)) });
   };
 
@@ -134,7 +135,10 @@ export default function RegisterModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      toast.error("필수 항목을 모두 입력해주세요.");
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {

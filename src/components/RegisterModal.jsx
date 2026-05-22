@@ -1,6 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { analyzeItemImage } from "../utils/analyzeImage";
 
+const LIMITS = {
+  title: 50,
+  location: 50,
+  description: 300,
+  contact: 50,
+  storageCustom: 50,
+};
+
 const STORAGE_LOCATIONS = [
   "1학년교무실",
   "2학년교무실",
@@ -66,6 +74,11 @@ export default function RegisterModal({
   const handleImage = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAiMessage("이미지 파일만 업로드할 수 있습니다.");
+      e.target.value = "";
+      return;
+    }
     if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
@@ -100,14 +113,20 @@ export default function RegisterModal({
   const validate = () => {
     const errs = {};
     if (!form.title.trim()) errs.title = "물품명을 입력해주세요";
+    else if (form.title.length > LIMITS.title) errs.title = `물품명은 ${LIMITS.title}자 이내로 입력해주세요`;
     if (!form.location.trim())
       errs.location = `${form.type === "lost" ? "분실" : "습득"} 위치를 입력해주세요`;
+    else if (form.location.length > LIMITS.location) errs.location = `위치는 ${LIMITS.location}자 이내로 입력해주세요`;
     if (!form.date) errs.date = "날짜를 선택해주세요";
+    if (form.description.length > LIMITS.description) errs.description = `상세 설명은 ${LIMITS.description}자 이내로 입력해주세요`;
+    if (form.contact.length > LIMITS.contact) errs.contact = `연락처는 ${LIMITS.contact}자 이내로 입력해주세요`;
     if (form.type === "found") {
       if (!storagePreset)
         errs.storageLocation = "현재 보관 위치를 선택해주세요";
       else if (storagePreset === "기타" && !storageCustom.trim())
         errs.storageLocation = "보관 위치를 입력해주세요";
+      else if (storagePreset === "기타" && storageCustom.length > LIMITS.storageCustom)
+        errs.storageLocation = `보관 위치는 ${LIMITS.storageCustom}자 이내로 입력해주세요`;
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -230,11 +249,13 @@ export default function RegisterModal({
                 type="text"
                 placeholder="예: 검정 우산, 에어팟 케이스"
                 value={form.title}
+                maxLength={LIMITS.title}
                 onChange={(e) => set("title", e.target.value)}
               />
-              {errors.title && (
-                <span className="form-error">{errors.title}</span>
-              )}
+              <div className="char-count-row">
+                {errors.title && <span className="form-error">{errors.title}</span>}
+                <span className={`char-count ${form.title.length >= LIMITS.title ? "char-count-max" : ""}`}>{form.title.length}/{LIMITS.title}</span>
+              </div>
             </div>
 
             <div className="form-group">
@@ -262,11 +283,13 @@ export default function RegisterModal({
                   type="text"
                   placeholder="예: 3층 복도, 도서관"
                   value={form.location}
+                  maxLength={LIMITS.location}
                   onChange={(e) => set("location", e.target.value)}
                 />
-                {errors.location && (
-                  <span className="form-error">{errors.location}</span>
-                )}
+                <div className="char-count-row">
+                  {errors.location && <span className="form-error">{errors.location}</span>}
+                  <span className={`char-count ${form.location.length >= LIMITS.location ? "char-count-max" : ""}`}>{form.location.length}/{LIMITS.location}</span>
+                </div>
               </div>
               <div className="form-group">
                 <label className="form-label">날짜 *</label>
@@ -348,18 +371,24 @@ export default function RegisterModal({
                   ))}
                 </select>
                 {storagePreset === "기타" && (
-                  <input
-                    className={`form-input ${errors.storageLocation ? "error" : ""}`}
-                    style={{ marginTop: 8 }}
-                    type="text"
-                    placeholder="보관 위치를 직접 입력해주세요"
-                    value={storageCustom}
-                    onChange={(e) => {
-                      setStorageCustom(e.target.value);
-                      if (errors.storageLocation)
-                        setErrors((prev) => ({ ...prev, storageLocation: "" }));
-                    }}
-                  />
+                  <>
+                    <input
+                      className={`form-input ${errors.storageLocation ? "error" : ""}`}
+                      style={{ marginTop: 8 }}
+                      type="text"
+                      placeholder="보관 위치를 직접 입력해주세요"
+                      value={storageCustom}
+                      maxLength={LIMITS.storageCustom}
+                      onChange={(e) => {
+                        setStorageCustom(e.target.value);
+                        if (errors.storageLocation)
+                          setErrors((prev) => ({ ...prev, storageLocation: "" }));
+                      }}
+                    />
+                    <div className="char-count-row">
+                      <span className={`char-count ${storageCustom.length >= LIMITS.storageCustom ? "char-count-max" : ""}`}>{storageCustom.length}/{LIMITS.storageCustom}</span>
+                    </div>
+                  </>
                 )}
                 {errors.storageLocation && (
                   <span className="form-error">{errors.storageLocation}</span>
@@ -374,8 +403,13 @@ export default function RegisterModal({
                 rows={3}
                 placeholder="색상, 특징, 브랜드 등 자세히 적어주세요"
                 value={form.description}
+                maxLength={LIMITS.description}
                 onChange={(e) => set("description", e.target.value)}
               />
+              <div className="char-count-row">
+                {errors.description && <span className="form-error">{errors.description}</span>}
+                <span className={`char-count ${form.description.length >= LIMITS.description ? "char-count-max" : ""}`}>{form.description.length}/{LIMITS.description}</span>
+              </div>
             </div>
 
             <div className="form-group">
@@ -385,11 +419,13 @@ export default function RegisterModal({
                 type="text"
                 placeholder="예: 2학년 3반 홍길동, 010-0000-0000"
                 value={form.contact}
+                maxLength={LIMITS.contact}
                 onChange={(e) => set("contact", e.target.value)}
               />
-              {errors.contact && (
-                <span className="form-error">{errors.contact}</span>
-              )}
+              <div className="char-count-row">
+                {errors.contact && <span className="form-error">{errors.contact}</span>}
+                <span className={`char-count ${form.contact.length >= LIMITS.contact ? "char-count-max" : ""}`}>{form.contact.length}/{LIMITS.contact}</span>
+              </div>
             </div>
           </div>
 

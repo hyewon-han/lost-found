@@ -886,6 +886,22 @@
   margin-top: 4px;
   display: block;
 }
+.char-count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  min-height: 18px;
+}
+.char-count {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-left: auto;
+}
+.char-count-max {
+  color: #ef4444;
+  font-weight: 600;
+}
 .form-textarea {
   resize: vertical;
 }
@@ -999,6 +1015,8 @@
   font-weight: 700;
   margin-bottom: 16px;
   color: #1e293b;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .detail-info {
@@ -1029,6 +1047,9 @@
   font-size: 14px;
   color: #1e293b;
   font-weight: 500;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .detail-description {
@@ -1045,6 +1066,8 @@
   font-size: 14px;
   color: #1e293b;
   line-height: 1.7;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* === Footer === */

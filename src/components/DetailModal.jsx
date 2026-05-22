@@ -70,7 +70,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal modal-detail" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="detail-header-badges">

@@ -8,7 +8,7 @@ export default function FloorPlanModal({ onClose, items = [], onSelectItem }) {
   const pinItems = items.filter(i => i.pinX != null && i.pinY != null && !i.resolved)
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="floorplan-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">각실 배치도</h2>

@@ -4,7 +4,7 @@ const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 
 export default function MatchModal({ matches, onSelectItem, onClose }) {
   return (
-    <div className="modal-overlay modal-overlay-center" onClick={onClose}>
+    <div className="modal-overlay modal-overlay-center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal match-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="match-modal-title">🎯 비슷한 게시글을 찾았어요!</h3>

@@ -495,7 +495,7 @@ export default function App() {
       {showLogin && (
         <div
           className="modal-overlay modal-overlay-center"
-          onClick={() => setShowLogin(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowLogin(false) }}
         >
           <div
             style={{ width: "100%", display: "flex", justifyContent: "center" }}

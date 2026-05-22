@@ -80,6 +80,11 @@ export default function RegisterModal({
       e.target.value = "";
       return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      setAiMessage("파일 크기는 10MB 이하만 업로드할 수 있습니다.");
+      e.target.value = "";
+      return;
+    }
     if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
@@ -160,7 +165,7 @@ export default function RegisterModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{initialData ? "게시글 수정" : "분실물 / 습득물 등록"}</h2>

@@ -467,6 +467,8 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .card-badges {
@@ -523,6 +525,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+.card-meta span:first-child {
+  flex: 1;
+}
+.card-meta span:last-child {
+  flex-shrink: 0;
 }
 
 .card-description {

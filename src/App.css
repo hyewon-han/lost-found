@@ -942,11 +942,76 @@
   margin: 0 0 6px;
   line-height: 1.5;
 }
-.form-file {
-  width: 100%;
-  font-size: 14px;
-  font-family: inherit;
+.form-file-hidden {
+  display: none;
 }
+.form-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 24px 16px;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  font-family: inherit;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  text-align: center;
+}
+.form-dropzone:hover:not(.disabled) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+.form-dropzone.dragging {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  border-style: solid;
+  transform: scale(1.01);
+  color: #2563eb;
+}
+.form-dropzone.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.form-dropzone-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+.form-dropzone-main {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.form-dropzone.dragging .form-dropzone-main {
+  color: #2563eb;
+}
+.form-dropzone-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.file-btn-text-mobile { display: none; }
+html.dark .form-dropzone {
+  background: #0f172a;
+  border-color: #334155;
+}
+html.dark .form-dropzone-main { color: #cbd5e1; }
+html.dark .form-dropzone:hover:not(.disabled) {
+  background: #1e293b;
+  border-color: #3b82f6;
+}
+html.dark .form-dropzone.dragging {
+  background: #1e3a6e;
+  border-color: #3b82f6;
+}
+html.dark .form-dropzone.dragging .form-dropzone-main { color: #93c5fd; }
 
 .image-preview {
   margin-top: 12px;
@@ -1508,6 +1573,10 @@ html.dark .ios-install-steps { color: #94a3b8; }
     font-size: 10px;
   }
 
+  /* File button text */
+  .file-btn-text-desktop { display: none; }
+  .file-btn-text-mobile { display: inline; }
+
   /* Image preview */
   .image-preview img {
     max-height: 180px;
@@ -1787,11 +1856,17 @@ html.dark .comment-login-prompt:hover { background: #1e3a6e; }
   font-size: 13px;
   font-weight: 600;
   color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pin-tooltip-loc {
   margin: 0;
   font-size: 11px;
   color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pin-tooltip-link {
   margin-top: 6px;
@@ -2083,3 +2158,57 @@ html.dark .pin-legend { color: #94a3b8; }
 html.dark .pin-empty { color: #64748b; }
 
 html.dark .image-preview img { background: #0f172a; }
+
+/* === Image Remove Button === */
+.image-remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.image-remove-btn:hover { background: rgba(239, 68, 68, 0.85); }
+
+/* === Comment Delete Confirm === */
+.comment-delete-confirm {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.comment-delete-yes {
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.comment-delete-cancel {
+  background: #e2e8f0;
+  color: #475569;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.comment-delete-yes:hover { background: #dc2626; }
+.comment-delete-cancel:hover { background: #cbd5e1; }
+html.dark .comment-delete-cancel { background: #334155; color: #cbd5e1; }
+html.dark .comment-delete-cancel:hover { background: #475569; }

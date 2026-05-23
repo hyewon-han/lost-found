@@ -291,7 +291,7 @@ export default function App() {
     if (statusFilter === "active" && item.resolved) return false;
     if (statusFilter === "resolved" && !item.resolved) return false;
     if (search.trim()) {
-      const q = search.toLowerCase();
+      const q = search.trim().toLowerCase();
       return (
         item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||

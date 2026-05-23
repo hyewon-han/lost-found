@@ -56,10 +56,12 @@ export default function RegisterModal({
   const [imagePreview, setImagePreview] = useState(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [aiMessage, setAiMessage] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const mapRef = useRef(null);
+  const mapRef = useRef(null)
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -72,17 +74,14 @@ export default function RegisterModal({
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
   };
 
-  const handleImage = async (e) => {
-    const file = e.target.files[0];
+  const processFile = async (file) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setAiMessage("이미지 파일만 업로드할 수 있습니다.");
-      e.target.value = "";
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
       setAiMessage("파일 크기는 10MB 이하만 업로드할 수 있습니다.");
-      e.target.value = "";
       return;
     }
     if (imagePreview) URL.revokeObjectURL(imagePreview);
@@ -94,9 +93,9 @@ export default function RegisterModal({
       const result = await analyzeItemImage(file);
       setForm((prev) => ({
         ...prev,
-        title: result.title || prev.title,
+        title: result.title ? result.title.slice(0, LIMITS.title) : prev.title,
         category: result.category,
-        description: result.description || prev.description,
+        description: result.description ? result.description.slice(0, LIMITS.description) : prev.description,
       }));
       setAiMessage("✨ AI가 정보를 자동으로 채웠어요. 확인 후 수정해주세요.");
     } catch {
@@ -104,6 +103,18 @@ export default function RegisterModal({
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const handleImage = (e) => {
+    processFile(e.target.files[0]);
+    e.target.value = "";
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    if (analyzing) return;
+    processFile(e.dataTransfer.files[0]);
   };
 
   const getStorageLocation = () =>
@@ -202,17 +213,36 @@ export default function RegisterModal({
             <div className="form-group">
               <label className="form-label">사진 (선택)</label>
               <p className="form-hint">
-                {form.type === "found"
-                  ? "사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요."
-                  : "사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요."}
+                사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요.
               </p>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept="image/*"
                 onChange={handleImage}
-                className="form-file"
+                className="form-file-hidden"
                 disabled={analyzing}
               />
+              <button
+                type="button"
+                className={`form-dropzone ${analyzing ? "disabled" : ""} ${dragging ? "dragging" : ""}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); if (!analyzing) setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+                disabled={analyzing}
+              >
+                <span className="form-dropzone-icon">{dragging ? "📂" : "☁️"}</span>
+                <span className="form-dropzone-main">
+                  {dragging ? "여기에 놓으세요" : imageFile ? imageFile.name : "사진을 올려주세요"}
+                </span>
+                {!dragging && !imageFile && (
+                  <span className="form-dropzone-sub">
+                    <span className="file-btn-text-desktop">클릭하거나 드래그해서 추가</span>
+                    <span className="file-btn-text-mobile">클릭해서 추가</span>
+                  </span>
+                )}
+              </button>
               {imagePreview && (
                 <div className="image-preview" style={{ position: "relative" }}>
                   <img
@@ -235,6 +265,21 @@ export default function RegisterModal({
                     >
                       🔍 분석 중...
                     </div>
+                  )}
+                  {!analyzing && (
+                    <button
+                      type="button"
+                      className="image-remove-btn"
+                      onClick={() => {
+                        URL.revokeObjectURL(imagePreview);
+                        setImageFile(null);
+                        setImagePreview(null);
+                        setAiMessage("");
+                      }}
+                      aria-label="이미지 제거"
+                    >
+                      ✕
+                    </button>
                   )}
                 </div>
               )}
@@ -306,6 +351,7 @@ export default function RegisterModal({
                   className={`form-input ${errors.date ? "error" : ""}`}
                   type="date"
                   value={form.date}
+                  max={new Date().toISOString().split("T")[0]}
                   onChange={(e) => set("date", e.target.value)}
                 />
                 {errors.date && (

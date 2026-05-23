@@ -37,6 +37,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   const [commentText, setCommentText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -177,7 +178,14 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                     <p className="comment-text">{c.text}</p>
                   </div>
                   {(c.authorEmail === currentUserEmail || isAdmin) && (
-                    <button className="comment-delete" onClick={() => handleDeleteComment(c.id)}>✕</button>
+                    confirmDeleteCommentId === c.id ? (
+                      <div className="comment-delete-confirm">
+                        <button className="comment-delete-yes" onClick={() => { handleDeleteComment(c.id); setConfirmDeleteCommentId(null) }}>삭제</button>
+                        <button className="comment-delete-cancel" onClick={() => setConfirmDeleteCommentId(null)}>취소</button>
+                      </div>
+                    ) : (
+                      <button className="comment-delete" onClick={() => setConfirmDeleteCommentId(c.id)}>✕</button>
+                    )
                   )}
                 </div>
               ))}

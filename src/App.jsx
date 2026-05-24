@@ -100,9 +100,10 @@ export default function App() {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
+    const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     const handleControllerChange = () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
       refreshing = true;
       setShowUpdateBanner(true);
     };

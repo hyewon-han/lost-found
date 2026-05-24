@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import LoginScreen from "./components/LoginScreen";
@@ -12,6 +12,7 @@ import {
   query,
   orderBy,
   serverTimestamp,
+  limit,
 } from "firebase/firestore";
 import {
   ref,
@@ -65,6 +66,10 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
   const [matchResults, setMatchResults] = useState(null);
+  const [pageSize, setPageSize] = useState(20);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef(null);
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
 
@@ -176,7 +181,8 @@ export default function App() {
   }, [user]);
 
   useEffect(() => {
-    const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"));
+    setLoadingMore(true);
+    const q = query(collection(db, "lostItems"), orderBy("createdAt", "desc"), limit(pageSize));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
@@ -188,12 +194,29 @@ export default function App() {
             new Date().toISOString(),
         }));
         setItems(data);
+        setHasMore(snapshot.docs.length >= pageSize);
         setLoading(false);
+        setLoadingMore(false);
       },
-      () => setLoading(false),
+      () => { setLoading(false); setLoadingMore(false); },
     );
     return unsubscribe;
-  }, []);
+  }, [pageSize]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingMore) {
+          setPageSize((prev) => prev + 20);
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore]);
 
   const addItem = async (formData) => {
     const { imageFile, ...data } = formData;
@@ -300,6 +323,13 @@ export default function App() {
     }
     return true;
   });
+
+  // 필터 결과가 없는데 더 로드할 항목이 있으면 자동으로 추가 로드
+  useEffect(() => {
+    if (filteredItems.length === 0 && hasMore && !loadingMore && !loading) {
+      setPageSize((prev) => prev + 20);
+    }
+  }, [filteredItems.length, hasMore, loadingMore, loading]);
 
   const stats = {
     total: items.length,
@@ -415,15 +445,26 @@ export default function App() {
             <p>불러오는 중...</p>
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="item-grid">
-            {filteredItems.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                onClick={() => setSelectedItem(item)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="item-grid">
+              {filteredItems.map((item) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  onClick={() => setSelectedItem(item)}
+                />
+              ))}
+            </div>
+            {hasMore && <div ref={sentinelRef} style={{ height: 1 }} />}
+            {loadingMore && (
+              <div className="loading-more">
+                <div className="spinner" />
+              </div>
+            )}
+            {!hasMore && items.length >= 20 && (
+              <p className="all-loaded">모든 게시글을 불러왔습니다</p>
+            )}
+          </>
         ) : (
           <div className="empty-state">
             <div className="empty-icon">🔍</div>

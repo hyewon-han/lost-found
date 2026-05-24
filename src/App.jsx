@@ -66,6 +66,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
   const [matchResults, setMatchResults] = useState(null);
+  const [showUpdateBanner, setShowUpdateBanner] = useState(false);
   const [pageSize, setPageSize] = useState(20);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -103,10 +104,7 @@ export default function App() {
     const handleControllerChange = () => {
       if (refreshing) return;
       refreshing = true;
-      toast('새 버전으로 업데이트됐어요!', {
-        duration: Infinity,
-        action: { label: '새로고침', onClick: () => window.location.reload() },
-      });
+      setShowUpdateBanner(true);
     };
     navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
     return () => navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
@@ -358,6 +356,16 @@ export default function App() {
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((v) => !v)}
       />
+
+      {showUpdateBanner && (
+        <div className="update-banner">
+          <span className="update-banner-text">🎉 새 버전이 준비됐어요!</span>
+          <button className="update-banner-btn" onClick={() => window.location.reload()}>
+            지금 업데이트
+          </button>
+          <button className="update-banner-close" onClick={() => setShowUpdateBanner(false)} aria-label="닫기">✕</button>
+        </div>
+      )}
 
       <main className="main">
         <div className="stats">

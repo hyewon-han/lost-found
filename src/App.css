@@ -1607,6 +1607,54 @@ html.dark .ios-install-steps { color: #94a3b8; }
   }
 }
 
+/* === Update Banner === */
+.update-banner {
+  position: sticky;
+  top: 60px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+  animation: slideDown 0.3s ease;
+}
+.update-banner-text {
+  flex: 1;
+  font-weight: 500;
+}
+.update-banner-btn {
+  background: white;
+  color: #2563eb;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.update-banner-btn:hover { background: #dbeafe; }
+.update-banner-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.update-banner-close:hover { color: white; }
+@media (max-width: 640px) {
+  .update-banner { top: 52px; padding: 10px 16px; font-size: 13px; }
+}
+
 /* === Infinite Scroll === */
 .loading-more {
   display: flex;

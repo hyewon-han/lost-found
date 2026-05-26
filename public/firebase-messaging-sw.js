@@ -43,5 +43,8 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  e.waitUntil(clients.openWindow('/'))
+  const url = e.notification.data?.FCM_MSG?.fcmOptions?.link
+    || e.notification.data?.link
+    || '/'
+  e.waitUntil(clients.openWindow(url))
 })

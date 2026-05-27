@@ -1499,6 +1499,10 @@ html.dark .ios-install-steps { color: #94a3b8; }
     padding-bottom: max(10px, env(safe-area-inset-bottom));
     gap: 6px;
   }
+  .delete-confirm-text {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
   .modal-footer .btn-primary,
   .modal-footer .btn-secondary,
   .modal-footer .btn-success,

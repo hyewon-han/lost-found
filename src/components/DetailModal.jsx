@@ -214,25 +214,22 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
         </div>
 
         <div className="modal-footer">
-          {(isAuthor || isAdmin) && !confirmDelete && (
-            <button className="btn-danger" onClick={() => setConfirmDelete(true)}>삭제</button>
-          )}
-          {(isAuthor || isAdmin) && confirmDelete && (
+          {confirmDelete ? (
             <>
               <span className="delete-confirm-text">정말 삭제할까요?</span>
               <button className="btn-danger" onClick={() => onDelete(id)}>삭제</button>
               <button className="btn-secondary" onClick={() => setConfirmDelete(false)}>취소</button>
             </>
-          )}
-          {(isAuthor || isAdmin) && !confirmDelete && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
-          {(isAuthor || isAdmin) && <div style={{ flex: 1 }} />}
-          {!confirmDelete && (
-            <button className="btn-secondary" onClick={onClose} style={(!isAuthor && !isAdmin) ? { flex: 1 } : {}}>닫기</button>
-          )}
-          {!confirmDelete && isAuthor && !resolved && (
-            <button className="btn-success" onClick={() => onResolve(id)}>
-              찾았어요! ✓
-            </button>
+          ) : (
+            <>
+              {(isAuthor || isAdmin) && <button className="btn-danger" onClick={() => setConfirmDelete(true)}>삭제</button>}
+              {(isAuthor || isAdmin) && <button className="btn-secondary" onClick={() => onEdit(item)}>수정</button>}
+              {(isAuthor || isAdmin) && <div style={{ flex: 1 }} />}
+              <button className="btn-secondary" onClick={onClose} style={(!isAuthor && !isAdmin) ? { flex: 1 } : {}}>닫기</button>
+              {isAuthor && !resolved && (
+                <button className="btn-success" onClick={() => onResolve(id)}>찾았어요! ✓</button>
+              )}
+            </>
           )}
         </div>
       </div>

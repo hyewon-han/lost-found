@@ -65,6 +65,7 @@ export default function App() {
   );
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
+  const [installed, setInstalled] = useState(false);
   const [matchResults, setMatchResults] = useState(null);
   const [showUpdateBanner, setShowUpdateBanner] = useState(false);
   const [pageSize, setPageSize] = useState(20);
@@ -621,7 +622,7 @@ export default function App() {
       )}
 
       <footer className="footer">
-        {!isStandalone && (
+        {!isStandalone && !installed && (
           <div className="footer-install-wrap">
             {/* <p className="footer-install-desc">앱으로 설치하면 더 빠르고 편리하게 이용할 수 있어요</p> */}
             <button
@@ -630,7 +631,10 @@ export default function App() {
                 if (installPrompt) {
                   installPrompt.prompt();
                   const { outcome } = await installPrompt.userChoice;
-                  if (outcome === "accepted") setInstallPrompt(null);
+                  if (outcome === "accepted") {
+                    setInstallPrompt(null);
+                    setInstalled(true);
+                  }
                 } else if (isIOS) {
                   setShowIosInstall(true);
                 }

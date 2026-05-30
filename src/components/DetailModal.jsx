@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
+import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc, increment } from 'firebase/firestore'
 import { db } from '../firebase'
 import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock } from './icons'
 import { shareItem } from '../utils/kakaoShare'
@@ -24,7 +24,7 @@ function formatTime(ts) {
 }
 
 export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit, currentUserEmail, currentUserName, currentUserPhoto, isAdmin, onLoginRequest }) {
-  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation, createdAt } = item
+  const { id, type, title, category, location, date, description, contact, image, resolved, authorEmail, authorName, authorPhoto, storageLocation, createdAt, views } = item
 
   const createdAtStr = (() => {
     if (!createdAt) return null
@@ -39,6 +39,10 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
   const bottomRef = useRef(null)
+
+  useEffect(() => {
+    updateDoc(doc(db, 'lostItems', id), { views: increment(1) }).catch(() => {})
+  }, [id])
 
   useEffect(() => {
     const q = query(collection(db, 'lostItems', id, 'comments'), orderBy('createdAt', 'asc'))
@@ -98,6 +102,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
           )}
 
           <h2 className="detail-title">{title}</h2>
+          {views > 0 && <p className="detail-views">조회 {views}회</p>}
 
           <div className="detail-info">
             <div className="detail-info-item">

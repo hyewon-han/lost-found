@@ -90,6 +90,8 @@ export default function App() {
     const handler = (e) => {
       e.preventDefault();
       setInstallPrompt(e);
+      setInstalled(false);
+      localStorage.removeItem("pwa-installed");
     };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);

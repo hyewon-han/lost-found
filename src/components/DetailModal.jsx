@@ -106,8 +106,10 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
             </div>
           )}
 
-          <h2 className="detail-title">{title}</h2>
-          {viewCount > 0 && <p className="detail-views">조회 {viewCount}회</p>}
+          <div className="detail-title-row">
+            <h2 className="detail-title">{title}</h2>
+            {viewCount > 0 && <span className="detail-views">조회 {viewCount}회</span>}
+          </div>
 
           <div className="detail-info">
             <div className="detail-info-item">

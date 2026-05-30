@@ -621,6 +621,14 @@
   color: #64748b;
   font-size: 14px;
 }
+.loading-state-fullpage {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  justify-content: center;
+  background: white;
+}
+html.dark .loading-state-fullpage { background: #0f172a; }
 
 .spinner {
   width: 36px;

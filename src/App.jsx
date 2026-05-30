@@ -101,15 +101,21 @@ export default function App() {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-    const hadController = !!navigator.serviceWorker.controller;
-    let refreshing = false;
-    const handleControllerChange = () => {
-      if (!hadController || refreshing) return;
-      refreshing = true;
-      setShowUpdateBanner(true);
-    };
-    navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+    navigator.serviceWorker.ready.then((registration) => {
+      if (registration.waiting) {
+        setShowUpdateBanner(true);
+        return;
+      }
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            setShowUpdateBanner(true);
+          }
+        });
+      });
+    });
   }, []);
 
   // 딥링크: ?item=ID 로 접속 시 해당 게시글 바로 오픈
@@ -340,7 +346,7 @@ export default function App() {
 
   if (user === undefined)
     return (
-      <div className="loading-state">
+      <div className="loading-state loading-state-fullpage">
         <div className="spinner" />
       </div>
     );
@@ -362,7 +368,15 @@ export default function App() {
       {showUpdateBanner && (
         <div className="update-banner">
           <span className="update-banner-text">🎉 새 버전이 준비됐어요!</span>
-          <button className="update-banner-btn" onClick={() => window.location.reload()}>
+          <button className="update-banner-btn" onClick={async () => {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg?.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+            } else {
+              window.location.reload();
+            }
+          }}>
             지금 업데이트
           </button>
           <button className="update-banner-close" onClick={() => setShowUpdateBanner(false)} aria-label="닫기">✕</button>

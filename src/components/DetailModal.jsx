@@ -38,12 +38,14 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   const [submitting, setSubmitting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
+  const [viewCount, setViewCount] = useState(views || 0)
   const bottomRef = useRef(null)
   const viewedRef = useRef(false)
 
   useEffect(() => {
     if (viewedRef.current) return
     viewedRef.current = true
+    setViewCount(prev => prev + 1)
     updateDoc(doc(db, 'lostItems', id), { views: increment(1) }).catch(() => {})
   }, [id])
 
@@ -105,7 +107,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
           )}
 
           <h2 className="detail-title">{title}</h2>
-          {views > 0 && <p className="detail-views">조회 {views}회</p>}
+          {viewCount > 0 && <p className="detail-views">조회 {viewCount}회</p>}
 
           <div className="detail-info">
             <div className="detail-info-item">

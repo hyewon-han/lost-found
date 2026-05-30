@@ -39,8 +39,11 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
   const bottomRef = useRef(null)
+  const viewedRef = useRef(false)
 
   useEffect(() => {
+    if (viewedRef.current) return
+    viewedRef.current = true
     updateDoc(doc(db, 'lostItems', id), { views: increment(1) }).catch(() => {})
   }, [id])
 

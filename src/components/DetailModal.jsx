@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc, increment } from 'firebase/firestore'
 import { db } from '../firebase'
-import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock } from './icons'
+import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock, IconEye } from './icons'
 import { shareItem } from '../utils/kakaoShare'
 
 const IconKakao = () => (
@@ -108,7 +108,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
 
           <div className="detail-title-row">
             <h2 className="detail-title">{title}</h2>
-            {viewCount > 0 && <span className="detail-views">조회 {viewCount}회</span>}
+            {viewCount > 0 && <span className="detail-views"><IconEye /> {viewCount}</span>}
           </div>
 
           <div className="detail-info">

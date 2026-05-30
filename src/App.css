@@ -1124,6 +1124,9 @@ html.dark .form-dropzone.dragging .form-dropzone-main { color: #93c5fd; }
   flex: 1;
 }
 .detail-views {
+  display: flex;
+  align-items: center;
+  gap: 3px;
   font-size: 12px;
   color: #94a3b8;
   white-space: nowrap;

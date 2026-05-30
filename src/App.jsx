@@ -65,7 +65,7 @@ export default function App() {
   );
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showIosInstall, setShowIosInstall] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState(() => localStorage.getItem("pwa-installed") === "1");
   const [matchResults, setMatchResults] = useState(null);
   const [showUpdateBanner, setShowUpdateBanner] = useState(false);
   const [pageSize, setPageSize] = useState(20);
@@ -648,9 +648,12 @@ export default function App() {
                   if (outcome === "accepted") {
                     setInstallPrompt(null);
                     setInstalled(true);
+                    localStorage.setItem("pwa-installed", "1");
                   }
                 } else if (isIOS) {
                   setShowIosInstall(true);
+                } else {
+                  toast("이미 설치된 앱이에요 😊", { duration: 2500 });
                 }
               }}
             >

@@ -104,8 +104,13 @@ export default function App() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.ready.then((registration) => {
+      const tryShow = () => {
+        if (!sessionStorage.getItem('update-dismissed')) {
+          setShowUpdateBanner(true);
+        }
+      };
       if (registration.waiting) {
-        setShowUpdateBanner(true);
+        tryShow();
         return;
       }
       registration.addEventListener('updatefound', () => {
@@ -113,6 +118,7 @@ export default function App() {
         if (!newWorker) return;
         newWorker.addEventListener('statechange', () => {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            sessionStorage.removeItem('update-dismissed');
             setShowUpdateBanner(true);
           }
         });
@@ -381,7 +387,7 @@ export default function App() {
           }}>
             지금 업데이트
           </button>
-          <button className="update-banner-close" onClick={() => setShowUpdateBanner(false)} aria-label="닫기">✕</button>
+          <button className="update-banner-close" onClick={() => { sessionStorage.setItem('update-dismissed', '1'); setShowUpdateBanner(false); }} aria-label="닫기">✕</button>
         </div>
       )}
 

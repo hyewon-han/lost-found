@@ -1,15 +1,17 @@
+import { useState } from 'react'
 import { CategoryIcon, IconUser, IconMapPin, IconCalendar } from './icons'
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 
 export default function ItemCard({ item, onClick }) {
   const { type, title, category, location, date, description, image, resolved, authorEmail, authorName, authorPhoto } = item
+  const [imgError, setImgError] = useState(false)
 
   return (
     <div className={`item-card ${resolved ? 'resolved' : ''}`} onClick={onClick}>
-      {image ? (
+      {image && !imgError ? (
         <div className="card-image">
-          <img src={image} alt={title} />
+          <img src={image} alt={title} onError={() => setImgError(true)} />
         </div>
       ) : (
         <div className="card-image-placeholder">

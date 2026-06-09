@@ -39,6 +39,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
   const [viewCount, setViewCount] = useState(views || 0)
+  const [imgError, setImgError] = useState(false)
   const bottomRef = useRef(null)
   const viewedRef = useRef(false)
 
@@ -96,9 +97,9 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
         </div>
 
         <div className="modal-body">
-          {image ? (
+          {image && !imgError ? (
             <div className="detail-image">
-              <img src={image} alt={title} />
+              <img src={image} alt={title} onError={() => setImgError(true)} />
             </div>
           ) : (
             <div className="detail-image-placeholder">

@@ -5,6 +5,12 @@ export function useFilters(items, { user, hasMore, loadingMore, loading, onLoadM
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState("active")
   const [search, setSearch] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300)
+    return () => clearTimeout(timer)
+  }, [search])
 
   const filteredItems = items.filter((item) => {
     if (typeFilter === "mine") {
@@ -13,12 +19,12 @@ export function useFilters(items, { user, hasMore, loadingMore, loading, onLoadM
     if (categoryFilter !== "all" && item.category !== categoryFilter) return false
     if (statusFilter === "active" && item.resolved) return false
     if (statusFilter === "resolved" && !item.resolved) return false
-    if (search.trim()) {
-      const q = search.trim().toLowerCase()
+    if (debouncedSearch.trim()) {
+      const q = debouncedSearch.trim().toLowerCase()
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.location.toLowerCase().includes(q)
+        item.title?.toLowerCase().includes(q) ||
+        item.description?.toLowerCase().includes(q) ||
+        item.location?.toLowerCase().includes(q)
       )
     }
     return true

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import {
   collection, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, query, orderBy, serverTimestamp, limit,
+  onSnapshot, query, orderBy, serverTimestamp, limit, Timestamp,
 } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
 import { db, storage } from "../firebase"
@@ -27,6 +27,7 @@ export function useItems(user) {
           id: docSnap.id,
           ...docSnap.data(),
           createdAt: docSnap.data().createdAt?.toDate?.()?.toISOString() ?? new Date().toISOString(),
+          expiresAt: docSnap.data().expiresAt?.toDate?.()?.toISOString() ?? null,
         }))
         setItems(data)
         setHasMore(snapshot.docs.length >= pageSize)
@@ -70,6 +71,7 @@ export function useItems(user) {
       authorName: user.displayName || user.email,
       authorPhoto: user.photoURL || null,
       createdAt: serverTimestamp(),
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
     })
 
     const newItem = { ...data, image }

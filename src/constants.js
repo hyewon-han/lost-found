@@ -7,4 +7,4 @@ export const CATEGORIES = [
   "기타",
 ]
 
-export const ADMINS = ["hw1635@inchang.hs.kr"]
+export const ADMINS = (import.meta.env.VITE_ADMIN_EMAILS ?? "").split(",").filter(Boolean)

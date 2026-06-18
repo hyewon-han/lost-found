@@ -23,8 +23,10 @@
 .badge-lost     { background: var(--c-danger-bg);  color: var(--c-danger); }
 .badge-found    { background: var(--c-success-bg); color: var(--c-success); }
 .badge-resolved { background: var(--c-purple-bg);  color: var(--c-purple); }
-.badge-category { background: var(--c-bg-3); color: var(--c-text-muted); }
+.badge-category  { background: var(--c-bg-3);       color: var(--c-text-muted); }
 html.dark .badge-category { background: var(--c-border); color: var(--c-text-muted); }
+.badge-expiring  { background: var(--c-warning-bg);  color: var(--c-warning); }
+.badge-expired   { background: var(--c-bg-3);        color: var(--c-text-faint); }
 
 .card-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-meta { display: flex; gap: 12px; font-size: 12px; color: var(--c-text-muted); margin-bottom: 8px; min-width: 0; }

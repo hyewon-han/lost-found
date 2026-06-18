@@ -1,4 +1,5 @@
 import ItemCard from './ItemCard'
+import SkeletonCard from './SkeletonCard'
 
 export default function ItemList({
   loading, filteredItems, hasMore, loadingMore,
@@ -6,9 +7,8 @@ export default function ItemList({
 }) {
   if (loading) {
     return (
-      <div className="loading-state">
-        <div className="spinner" />
-        <p>불러오는 중...</p>
+      <div className="item-grid">
+        {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
       </div>
     )
   }

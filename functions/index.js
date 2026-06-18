@@ -1,9 +1,10 @@
 const { onDocumentCreated } = require('firebase-functions/v2/firestore')
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { beforeUserSignedIn } = require('firebase-functions/v2/identity')
+const { onSchedule } = require('firebase-functions/v2/scheduler')
 const { defineSecret } = require('firebase-functions/params')
 const { initializeApp } = require('firebase-admin/app')
-const { getFirestore } = require('firebase-admin/firestore')
+const { getFirestore, Timestamp } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
 
 initializeApp()
@@ -188,6 +189,35 @@ exports.analyzeImage = onCall(
     })
     if (!CATEGORIES.includes(result.category)) result.category = '기타'
     return result
+  }
+)
+
+exports.autoExpireItems = onSchedule(
+  { schedule: 'every 24 hours', timeZone: 'Asia/Seoul' },
+  async () => {
+    const db = getFirestore()
+    const now = new Date()
+    const thirtyDaysAgo = Timestamp.fromDate(new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000))
+
+    // expiresAt이 있는 항목 중 만료된 것
+    const expiredSnap = await db.collection('lostItems')
+      .where('resolved', '==', false)
+      .where('expiresAt', '<=', Timestamp.fromDate(now))
+      .get()
+
+    // expiresAt 없는 구형 항목 중 30일 이상 된 것
+    const oldSnap = await db.collection('lostItems')
+      .where('resolved', '==', false)
+      .where('createdAt', '<=', thirtyDaysAgo)
+      .get()
+    const oldDocs = oldSnap.docs.filter((d) => !d.data().expiresAt)
+
+    const allDocs = [...expiredSnap.docs, ...oldDocs]
+    if (allDocs.length === 0) return
+
+    const batch = db.batch()
+    allDocs.forEach((doc) => batch.update(doc.ref, { resolved: true, autoExpired: true }))
+    await batch.commit()
   }
 )
 

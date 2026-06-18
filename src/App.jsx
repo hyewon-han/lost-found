@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { CATEGORIES, ADMINS } from "./constants"
 import { useAuth } from "./hooks/useAuth"
 import { useItems } from "./hooks/useItems"
@@ -17,8 +17,6 @@ import { registerFcmToken, onForegroundMessage } from "./utils/notifications"
 import { initKakao } from "./utils/kakaoShare"
 import { Toaster, toast } from "sonner"
 import "./App.css"
-
-export { CATEGORIES }
 
 export default function App() {
   const { user, authError, setAuthError, logout } = useAuth()
@@ -157,12 +155,12 @@ export default function App() {
 
   const requireAuth = (fn) => () => (user ? fn() : setShowLogin(true))
 
-  const stats = {
+  const stats = useMemo(() => ({
     total: items.length,
     lost: items.filter((i) => i.type === "lost" && !i.resolved).length,
     found: items.filter((i) => i.type === "found" && !i.resolved).length,
     resolved: items.filter((i) => i.resolved).length,
-  }
+  }), [items])
 
   if (user === undefined) {
     return (

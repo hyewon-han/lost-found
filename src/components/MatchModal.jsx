@@ -1,4 +1,5 @@
 import { CategoryIcon } from './icons'
+import './MatchModal.css'
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 

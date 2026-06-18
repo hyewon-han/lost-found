@@ -116,9 +116,11 @@ export function useItems(user) {
     await deleteDoc(doc(db, "lostItems", id))
   }
 
+  const loadMore = () => setPageSize((prev) => prev + 20)
+
   return {
     items, loading, hasMore, loadingMore, sentinelRef,
     matchResults, setMatchResults,
-    addItem, updateItem, resolveItem, deleteItem,
+    addItem, updateItem, resolveItem, deleteItem, loadMore,
   }
 }

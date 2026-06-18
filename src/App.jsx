@@ -23,7 +23,7 @@ export default function App() {
   const {
     items, loading, hasMore, loadingMore, sentinelRef,
     matchResults, setMatchResults,
-    addItem, updateItem, resolveItem, deleteItem,
+    addItem, updateItem, resolveItem, deleteItem, loadMore,
   } = useItems(user)
   const {
     showIosInstall, setShowIosInstall,
@@ -41,7 +41,7 @@ export default function App() {
     hasMore,
     loadingMore,
     loading,
-    onLoadMore: () => {},
+    onLoadMore: loadMore,
   })
 
   const [showRegister, setShowRegister] = useState(false)

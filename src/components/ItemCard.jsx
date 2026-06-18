@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CategoryIcon, IconUser, IconMapPin, IconCalendar } from './icons'
+import './ItemCard.css'
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 

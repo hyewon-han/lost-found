@@ -3,6 +3,7 @@ import { collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query, serverT
 import { db } from '../firebase'
 import { CategoryIcon, IconUser, IconTag, IconMapPin, IconCalendar, IconArchive, IconPhone, IconClock, IconEye } from './icons'
 import { shareItem } from '../utils/kakaoShare'
+import './DetailModal.css'
 
 const IconKakao = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
+import './LoginScreen.css'
 import { auth, googleProvider } from "../firebase";
 
 const ALLOWED_DOMAIN = "inchang.hs.kr";

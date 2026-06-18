@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { analyzeItemImage } from "../utils/analyzeImage";
+import './RegisterModal.css'
 
 const LIMITS = {
   title: 50,

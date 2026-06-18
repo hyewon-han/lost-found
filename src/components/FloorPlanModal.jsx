@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './FloorPlanModal.css'
 
 const TYPE_LABEL = { lost: '분실물', found: '습득물' }
 

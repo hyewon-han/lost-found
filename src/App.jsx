@@ -6,7 +6,9 @@ import { usePWA } from "./hooks/usePWA"
 import { useFilters } from "./hooks/useFilters"
 import LoginScreen from "./components/LoginScreen"
 import Header from "./components/Header"
-import ItemCard from "./components/ItemCard"
+import StatsBar from "./components/StatsBar"
+import FilterBar from "./components/FilterBar"
+import ItemList from "./components/ItemList"
 import RegisterModal from "./components/RegisterModal"
 import DetailModal from "./components/DetailModal"
 import FloorPlanModal from "./components/FloorPlanModal"
@@ -175,111 +177,24 @@ export default function App() {
       )}
 
       <main className="main">
-        <div className="stats">
-          <div className="stat-item">
-            <span className="stat-num">{stats.total}</span>
-            <span className="stat-label">전체 등록</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat-item">
-            <span className="stat-num lost">{stats.lost}</span>
-            <span className="stat-label">찾는 중 (분실)</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat-item">
-            <span className="stat-num found">{stats.found}</span>
-            <span className="stat-label">습득 보관 중</span>
-          </div>
-          <div className="stat-divider" />
-          <div className="stat-item">
-            <span className="stat-num resolved">{stats.resolved}</span>
-            <span className="stat-label">해결됨</span>
-          </div>
-        </div>
-
-        <div className="filters">
-          <div className="filter-tabs">
-            {[
-              { value: "all", label: "전체" },
-              { value: "lost", label: "분실물" },
-              { value: "found", label: "습득물" },
-              ...(user ? [{ value: "mine", label: "내 글" }] : []),
-            ].map(({ value, label }) => (
-              <button
-                key={value}
-                className={`tab-btn ${typeFilter === value ? "active" : ""}`}
-                onClick={() => setTypeFilter(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="filter-controls">
-            <select
-              className="filter-select"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              <option value="all">모든 카테고리</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-
-            <div className="status-toggle">
-              {[
-                { value: "active", label: "진행 중" },
-                { value: "all", label: "전체" },
-                { value: "resolved", label: "해결됨" },
-              ].map(({ value, label }) => (
-                <button
-                  key={value}
-                  className={`toggle-btn ${statusFilter === value ? "active" : ""}`}
-                  onClick={() => setStatusFilter(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <input
-              className="search-input"
-              type="text"
-              placeholder="물품명, 장소로 검색..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {loading ? (
-          <div className="loading-state">
-            <div className="spinner" />
-            <p>불러오는 중...</p>
-          </div>
-        ) : filteredItems.length > 0 ? (
-          <>
-            <div className="item-grid">
-              {filteredItems.map((item) => (
-                <ItemCard key={item.id} item={item} onClick={() => setSelectedItem(item)} />
-              ))}
-            </div>
-            {hasMore && <div ref={sentinelRef} style={{ height: 1 }} />}
-            {loadingMore && <div className="loading-more"><div className="spinner" /></div>}
-            {!hasMore && items.length >= 20 && (
-              <p className="all-loaded">모든 게시글을 불러왔습니다</p>
-            )}
-          </>
-        ) : (
-          <div className="empty-state">
-            <div className="empty-icon">🔍</div>
-            <p className="empty-title">등록된 항목이 없습니다</p>
-            <p className="empty-sub">검색 조건을 변경하거나 새로운 분실물을 등록해보세요.</p>
-            <button className="btn-primary" onClick={requireAuth(() => setShowRegister(true))}>
-              등록하기
-            </button>
-          </div>
-        )}
+        <StatsBar stats={stats} />
+        <FilterBar
+          typeFilter={typeFilter} setTypeFilter={setTypeFilter}
+          categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter}
+          statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+          search={search} setSearch={setSearch}
+          user={user} categories={CATEGORIES}
+        />
+        <ItemList
+          loading={loading}
+          filteredItems={filteredItems}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          sentinelRef={sentinelRef}
+          items={items}
+          onClickItem={setSelectedItem}
+          onRegister={requireAuth(() => setShowRegister(true))}
+        />
       </main>
 
       {showFloorPlan && (

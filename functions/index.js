@@ -1,10 +1,19 @@
 const { onDocumentCreated } = require('firebase-functions/v2/firestore')
+const { onCall, HttpsError } = require('firebase-functions/v2/https')
+const { beforeUserSignedIn } = require('firebase-functions/v2/identity')
 const { defineSecret } = require('firebase-functions/params')
 const { initializeApp } = require('firebase-admin/app')
 const { getFirestore } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
 
 initializeApp()
+
+exports.beforeSignIn = beforeUserSignedIn((event) => {
+  const email = event.data.email
+  if (!email || !email.endsWith('@inchang.hs.kr')) {
+    throw new HttpsError('permission-denied', '인창고등학교 계정만 로그인할 수 있습니다.')
+  }
+})
 
 const geminiApiKey = defineSecret('GEMINI_API_KEY')
 
@@ -145,6 +154,78 @@ ${JSON.stringify(candidateList)}
           await tokenDoc.ref.delete()
         }
       }
+    }
+  }
+)
+
+const CATEGORIES = ['전자기기', '가방/지갑', '의류', '문구류', '스포츠용품', '기타']
+
+async function callGemini(apiKey, body) {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  )
+  if (!res.ok) throw new HttpsError('internal', `Gemini API 오류 (${res.status})`)
+  const data = await res.json()
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text
+  if (!text) throw new HttpsError('internal', 'Gemini 응답이 비어있습니다.')
+  const match = text.match(/```(?:json)?\s*([\s\S]*?)```/)
+  return JSON.parse(match ? match[1] : text)
+}
+
+exports.analyzeImage = onCall(
+  { secrets: [geminiApiKey] },
+  async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', '로그인이 필요합니다.')
+    const { mimeType, base64 } = request.data
+    const prompt = `이 이미지는 학교 분실물 게시판에 등록할 물건 사진입니다.
+이미지를 분석해서 아래 JSON 형식으로만 답하세요. 다른 설명은 절대 하지 마세요.
+
+{"title":"물품명(15자이내)","category":"${CATEGORIES.join('|')} 중하나","description":"색상 브랜드 특징 2-3문장 한국어"}`
+    const result = await callGemini(geminiApiKey.value(), {
+      contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    })
+    if (!CATEGORIES.includes(result.category)) result.category = '기타'
+    return result
+  }
+)
+
+exports.findMatches = onCall(
+  { secrets: [geminiApiKey] },
+  async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', '로그인이 필요합니다.')
+    const { newItem, candidates } = request.data
+    if (!candidates?.length) return []
+    const typeLabel = newItem.type === 'lost' ? '분실물' : '습득물'
+    const oppositeLabel = newItem.type === 'lost' ? '습득물' : '분실물'
+    const candidateList = candidates.slice(0, 30).map(c => ({
+      id: c.id, title: c.title, category: c.category, location: c.location, description: c.description || '',
+    }))
+    const prompt = `학교 분실물 게시판에서 방금 등록된 ${typeLabel}과 기존 ${oppositeLabel} 목록을 비교해서 같은 물건일 가능성이 있는 항목들을 찾아주세요.
+
+새로 등록된 ${typeLabel}:
+제목: ${newItem.title}
+카테고리: ${newItem.category}
+위치: ${newItem.location}
+설명: ${newItem.description || '없음'}
+
+기존 ${oppositeLabel} 목록 (JSON):
+${JSON.stringify(candidateList)}
+
+카테고리, 물품 특징(색상/브랜드/종류), 위치 등이 일치하거나 유사한 항목만 선택하세요.
+전혀 관련 없는 항목은 절대 포함하지 마세요.
+
+아래 JSON 배열 형식으로만 답하세요. 매칭 항목이 없으면 빈 배열 []을 반환하세요:
+[{"id":"항목id","reason":"매칭 이유를 한국어로 한 문장"}]`
+    try {
+      const parsed = await callGemini(geminiApiKey.value(), {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' },
+      })
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
     }
   }
 )

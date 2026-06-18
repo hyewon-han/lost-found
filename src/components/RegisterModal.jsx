@@ -244,25 +244,14 @@ export default function RegisterModal({
                 )}
               </button>
               {imagePreview && (
-                <div className="image-preview" style={{ position: "relative" }}>
+                <div className="image-preview image-preview--relative">
                   <img
                     src={imagePreview}
                     alt="미리보기"
-                    style={{ opacity: analyzing ? 0.5 : 1 }}
+                    className={analyzing ? "image-preview__img--analyzing" : ""}
                   />
                   {analyzing && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: "#6366f1",
-                      }}
-                    >
+                    <div className="image-preview__overlay">
                       🔍 분석 중...
                     </div>
                   )}
@@ -284,13 +273,7 @@ export default function RegisterModal({
                 </div>
               )}
               {aiMessage && (
-                <p
-                  style={{
-                    marginTop: 8,
-                    fontSize: 13,
-                    color: aiMessage.startsWith("✨") ? "#6366f1" : "#ef4444",
-                  }}
-                >
+                <p className={`ai-message ${aiMessage.startsWith("✨") ? "ai-message--success" : "ai-message--error"}`}>
                   {aiMessage}
                 </p>
               )}

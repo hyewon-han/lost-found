@@ -188,8 +188,8 @@ export default function RegisterModal({
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             <div className="form-group">
-              <label className="form-label">유형 *</label>
-              <div className="type-selector">
+              <label className="form-label" id="type-label">유형 *</label>
+              <div className="type-selector" role="group" aria-labelledby="type-label">
                 <button
                   type="button"
                   className={`type-option ${form.type === "lost" ? "active lost" : ""}`}
@@ -212,12 +212,13 @@ export default function RegisterModal({
             </div>
 
             <div className="form-group">
-              <label className="form-label">사진 (선택)</label>
+              <label className="form-label" htmlFor="item-photo">사진 (선택)</label>
               <p className="form-hint">
                 사진을 올리면 AI가 물품명·카테고리·설명을 자동으로 채워드려요.
               </p>
               <input
                 ref={fileInputRef}
+                id="item-photo"
                 type="file"
                 accept="image/*"
                 onChange={handleImage}
@@ -281,8 +282,9 @@ export default function RegisterModal({
             </div>
 
             <div className="form-group">
-              <label className="form-label">물품명 *</label>
+              <label className="form-label" htmlFor="item-title">물품명 *</label>
               <input
+                id="item-title"
                 className={`form-input ${errors.title ? "error" : ""}`}
                 type="text"
                 placeholder="예: 검정 우산, 에어팟 케이스"
@@ -297,8 +299,9 @@ export default function RegisterModal({
             </div>
 
             <div className="form-group">
-              <label className="form-label">카테고리</label>
+              <label className="form-label" htmlFor="item-category">카테고리</label>
               <select
+                id="item-category"
                 className="form-select"
                 value={form.category}
                 onChange={(e) => set("category", e.target.value)}
@@ -313,10 +316,11 @@ export default function RegisterModal({
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">
+                <label className="form-label" htmlFor="item-location">
                   {form.type === "lost" ? "분실 위치" : "습득 위치"} *
                 </label>
                 <input
+                  id="item-location"
                   className={`form-input ${errors.location ? "error" : ""}`}
                   type="text"
                   placeholder="예: 3층 복도, 도서관"
@@ -330,8 +334,9 @@ export default function RegisterModal({
                 </div>
               </div>
               <div className="form-group">
-                <label className="form-label">날짜 *</label>
+                <label className="form-label" htmlFor="item-date">날짜 *</label>
                 <input
+                  id="item-date"
                   className={`form-input ${errors.date ? "error" : ""}`}
                   type="date"
                   value={form.date}
@@ -392,8 +397,9 @@ export default function RegisterModal({
 
             {form.type === "found" && (
               <div className="form-group">
-                <label className="form-label">현재 보관 위치 *</label>
+                <label className="form-label" htmlFor="item-storage">현재 보관 위치 *</label>
                 <select
+                  id="item-storage"
                   className={`form-select ${errors.storageLocation ? "error" : ""}`}
                   value={storagePreset}
                   onChange={(e) => {
@@ -436,8 +442,9 @@ export default function RegisterModal({
             )}
 
             <div className="form-group">
-              <label className="form-label">상세 설명</label>
+              <label className="form-label" htmlFor="item-description">상세 설명</label>
               <textarea
+                id="item-description"
                 className="form-textarea"
                 rows={3}
                 placeholder="색상, 특징, 브랜드 등 자세히 적어주세요"
@@ -452,8 +459,9 @@ export default function RegisterModal({
             </div>
 
             <div className="form-group">
-              <label className="form-label">연락처 (선택)</label>
+              <label className="form-label" htmlFor="item-contact">연락처 (선택)</label>
               <input
+                id="item-contact"
                 className={`form-input ${errors.contact ? "error" : ""}`}
                 type="text"
                 placeholder="예: 2학년 3반 홍길동, 010-0000-0000"

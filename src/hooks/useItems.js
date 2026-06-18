@@ -97,7 +97,7 @@ export function useItems(user) {
       updates.image = await getDownloadURL(storageRef)
       updates.imagePath = imagePath
       if (editItem.imagePath) {
-        try { await deleteObject(ref(storage, editItem.imagePath)) } catch {}
+        try { await deleteObject(ref(storage, editItem.imagePath)) } catch (e) { console.error("이전 이미지 삭제 실패:", e) }
       }
     }
     await updateDoc(doc(db, "lostItems", editItem.id), updates)
@@ -111,7 +111,7 @@ export function useItems(user) {
   const deleteItem = async (id) => {
     const item = items.find((i) => i.id === id)
     if (item?.imagePath) {
-      try { await deleteObject(ref(storage, item.imagePath)) } catch {}
+      try { await deleteObject(ref(storage, item.imagePath)) } catch (e) { console.error("이미지 삭제 실패:", e) }
     }
     await deleteDoc(doc(db, "lostItems", id))
   }

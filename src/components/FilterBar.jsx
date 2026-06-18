@@ -51,7 +51,9 @@ export default function FilterBar({
           ))}
         </div>
 
+        <label htmlFor="item-search" className="sr-only">검색</label>
         <input
+          id="item-search"
           className="search-input"
           type="text"
           placeholder="물품명, 장소로 검색..."

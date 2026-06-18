@@ -108,27 +108,43 @@ export default function App() {
   }, [user])
 
   const handleAddItem = async (formData) => {
-    await addItem(formData)
-    setShowRegister(false)
-    toast.success("게시글이 등록되었습니다.")
+    try {
+      await addItem(formData)
+      setShowRegister(false)
+      toast.success("게시글이 등록되었습니다.")
+    } catch {
+      toast.error("등록 중 오류가 발생했습니다. 다시 시도해주세요.")
+    }
   }
 
   const handleUpdateItem = async (formData) => {
-    const updates = await updateItem(formData, editItem)
-    setSelectedItem((prev) => (prev ? { ...prev, ...updates } : null))
-    setEditItem(null)
-    toast.success("게시글이 수정되었습니다.")
+    try {
+      const updates = await updateItem(formData, editItem)
+      setSelectedItem((prev) => (prev ? { ...prev, ...updates } : null))
+      setEditItem(null)
+      toast.success("게시글이 수정되었습니다.")
+    } catch {
+      toast.error("수정 중 오류가 발생했습니다. 다시 시도해주세요.")
+    }
   }
 
   const handleResolveItem = async (id) => {
-    await resolveItem(id)
-    setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null))
+    try {
+      await resolveItem(id)
+      setSelectedItem((prev) => (prev ? { ...prev, resolved: true } : null))
+    } catch {
+      toast.error("처리 중 오류가 발생했습니다. 다시 시도해주세요.")
+    }
   }
 
   const handleDeleteItem = async (id) => {
-    await deleteItem(id)
-    closeDetail()
-    toast.error("게시글이 삭제되었습니다.")
+    try {
+      await deleteItem(id)
+      closeDetail()
+      toast.error("게시글이 삭제되었습니다.")
+    } catch {
+      toast.error("삭제 중 오류가 발생했습니다. 다시 시도해주세요.")
+    }
   }
 
   const closeDetail = () => {

@@ -21,20 +21,39 @@ import "./App.css"
 export default function App() {
   const { user, authError, setAuthError, logout } = useAuth()
   const {
-    items, loading, hasMore, loadingMore, sentinelRef,
-    matchResults, setMatchResults,
-    addItem, updateItem, resolveItem, deleteItem, loadMore,
+    items,
+    loading,
+    hasMore,
+    loadingMore,
+    sentinelRef,
+    matchResults,
+    setMatchResults,
+    addItem,
+    updateItem,
+    resolveItem,
+    deleteItem,
+    loadMore,
   } = useItems(user)
   const {
-    showIosInstall, setShowIosInstall,
-    installed, isIOS, isStandalone,
-    showUpdateBanner, promptInstall, applyUpdate, dismissUpdate,
+    showIosInstall,
+    setShowIosInstall,
+    installed,
+    isIOS,
+    isStandalone,
+    showUpdateBanner,
+    promptInstall,
+    applyUpdate,
+    dismissUpdate,
   } = usePWA()
   const {
-    typeFilter, setTypeFilter,
-    categoryFilter, setCategoryFilter,
-    statusFilter, setStatusFilter,
-    search, setSearch,
+    typeFilter,
+    setTypeFilter,
+    categoryFilter,
+    setCategoryFilter,
+    statusFilter,
+    setStatusFilter,
+    search,
+    setSearch,
     filteredItems,
   } = useFilters(items, {
     user,
@@ -63,7 +82,9 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  useEffect(() => { initKakao() }, [])
+  useEffect(() => {
+    initKakao()
+  }, [])
 
   useEffect(() => {
     if (items.length === 0) return
@@ -90,7 +111,9 @@ export default function App() {
   useEffect(() => {
     const isModalOpen = showRegister || !!selectedItem || !!editItem || showFloorPlan
     document.body.style.overflow = isModalOpen ? "hidden" : ""
-    return () => { document.body.style.overflow = "" }
+    return () => {
+      document.body.style.overflow = ""
+    }
   }, [showRegister, selectedItem, editItem, showFloorPlan])
 
   useEffect(() => {
@@ -101,8 +124,12 @@ export default function App() {
       if (Notification.permission === "granted") {
         new Notification(title ?? "분실물 알림", { body, icon: "/favicon.svg" })
       }
-    }).then((unsub) => { unsubscribe = unsub })
-    return () => { if (unsubscribe) unsubscribe() }
+    }).then((unsub) => {
+      unsubscribe = unsub
+    })
+    return () => {
+      if (unsubscribe) unsubscribe()
+    }
   }, [user])
 
   const handleAddItem = async (formData) => {
@@ -155,12 +182,15 @@ export default function App() {
 
   const requireAuth = (fn) => () => (user ? fn() : setShowLogin(true))
 
-  const stats = useMemo(() => ({
-    total: items.length,
-    lost: items.filter((i) => i.type === "lost" && !i.resolved).length,
-    found: items.filter((i) => i.type === "found" && !i.resolved).length,
-    resolved: items.filter((i) => i.resolved).length,
-  }), [items])
+  const stats = useMemo(
+    () => ({
+      total: items.length,
+      lost: items.filter((i) => i.type === "lost" && !i.resolved).length,
+      found: items.filter((i) => i.type === "found" && !i.resolved).length,
+      resolved: items.filter((i) => i.resolved).length,
+    }),
+    [items]
+  )
 
   if (user === undefined) {
     return (
@@ -177,7 +207,10 @@ export default function App() {
         onFloorPlan={() => setShowFloorPlan(true)}
         user={user}
         onLogin={() => setShowLogin(true)}
-        onLogout={() => { logout(); if (typeFilter === "mine") setTypeFilter("all") }}
+        onLogout={() => {
+          logout()
+          if (typeFilter === "mine") setTypeFilter("all")
+        }}
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((v) => !v)}
       />
@@ -185,19 +218,28 @@ export default function App() {
       {showUpdateBanner && (
         <div className="update-banner">
           <span className="update-banner-text">🎉 새 버전이 준비됐어요!</span>
-          <button className="update-banner-btn" onClick={applyUpdate}>지금 업데이트</button>
-          <button className="update-banner-close" onClick={dismissUpdate} aria-label="닫기">✕</button>
+          <button className="update-banner-btn" onClick={applyUpdate}>
+            지금 업데이트
+          </button>
+          <button className="update-banner-close" onClick={dismissUpdate} aria-label="닫기">
+            ✕
+          </button>
         </div>
       )}
 
       <main className="main">
         <StatsBar stats={stats} />
         <FilterBar
-          typeFilter={typeFilter} setTypeFilter={setTypeFilter}
-          categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter}
-          statusFilter={statusFilter} setStatusFilter={setStatusFilter}
-          search={search} setSearch={setSearch}
-          user={user} categories={CATEGORIES}
+          typeFilter={typeFilter}
+          setTypeFilter={setTypeFilter}
+          categoryFilter={categoryFilter}
+          setCategoryFilter={setCategoryFilter}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          search={search}
+          setSearch={setSearch}
+          user={user}
+          categories={CATEGORIES}
         />
         <ItemList
           loading={loading}
@@ -212,7 +254,11 @@ export default function App() {
       </main>
 
       {showFloorPlan && (
-        <FloorPlanModal onClose={() => setShowFloorPlan(false)} items={items} onSelectItem={setSelectedItem} />
+        <FloorPlanModal
+          onClose={() => setShowFloorPlan(false)}
+          items={items}
+          onSelectItem={setSelectedItem}
+        />
       )}
 
       {showRegister && (
@@ -238,7 +284,10 @@ export default function App() {
           onClose={closeDetail}
           onResolve={handleResolveItem}
           onDelete={handleDeleteItem}
-          onEdit={(item) => { setEditItem(item); closeDetail() }}
+          onEdit={(item) => {
+            setEditItem(item)
+            closeDetail()
+          }}
           currentUserEmail={user?.email ?? null}
           currentUserName={user?.displayName || user?.email || null}
           currentUserPhoto={user?.photoURL ?? null}
@@ -258,7 +307,9 @@ export default function App() {
       {showLogin && (
         <div
           className="modal-overlay modal-overlay-center"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowLogin(false) }}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowLogin(false)
+          }}
         >
           <div
             style={{ width: "100%", display: "flex", justifyContent: "center" }}
@@ -279,8 +330,16 @@ export default function App() {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="맨 위로"
         >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-            stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="3,12 9,6 15,12" />
           </svg>
         </button>
@@ -294,15 +353,26 @@ export default function App() {
       />
 
       {showIosInstall && (
-        <div className="modal-overlay modal-overlay-center" onClick={() => setShowIosInstall(false)}>
+        <div
+          className="modal-overlay modal-overlay-center"
+          onClick={() => setShowIosInstall(false)}
+        >
           <div className="ios-install-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setShowIosInstall(false)}>✕</button>
+            <button className="modal-close" onClick={() => setShowIosInstall(false)}>
+              ✕
+            </button>
             <div className="ios-install-icon">📲</div>
             <h3 className="ios-install-title">홈 화면에 추가하기</h3>
             <ol className="ios-install-steps">
-              <li>Safari 하단의 <strong>공유 버튼</strong> (□↑) 을 탭하세요</li>
-              <li>스크롤을 내려 <strong>"홈 화면에 추가"</strong> 를 선택하세요</li>
-              <li><strong>"추가"</strong> 버튼을 탭하면 설치 완료!</li>
+              <li>
+                Safari 하단의 <strong>공유 버튼</strong> (□↑) 을 탭하세요
+              </li>
+              <li>
+                스크롤을 내려 <strong>"홈 화면에 추가"</strong> 를 선택하세요
+              </li>
+              <li>
+                <strong>"추가"</strong> 버튼을 탭하면 설치 완료!
+              </li>
             </ol>
           </div>
         </div>
@@ -319,10 +389,12 @@ export default function App() {
         <div>
           <span className="footer-name">lost-found v1.1</span>
           <span className="footer-divider"> · </span>
-          <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">hw1635@inchang.hs.kr</a>
+          <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
+            hw1635@inchang.hs.kr
+          </a>
         </div>
         <div>
-          <span className="footer-copy">Copyright ⓒ hyewon_han with Prompt All Rights Reserved</span>
+          <span className="footer-copy">Copyright ⓒ hyewon_han All Rights Reserved</span>
         </div>
       </footer>
     </div>

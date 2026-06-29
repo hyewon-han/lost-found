@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(git commit -m ' *)",
-      "Bash(npm test *)"
+      "Bash(git -C \"c:\\\\Users\\\\admin\\\\Documents\\\\GitHub\\\\lost-found\" status)",
+      "Bash(git -C \"c:\\\\Users\\\\admin\\\\Documents\\\\GitHub\\\\lost-found\" diff)",
+      "Bash(git -C \"c:\\\\Users\\\\admin\\\\Documents\\\\GitHub\\\\lost-found\" pull)"
     ]
   }
 }

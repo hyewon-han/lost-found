@@ -87,6 +87,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (user) setShowLogin(false)
+  }, [user])
+
+  useEffect(() => {
     if (items.length === 0) return
     const params = new URLSearchParams(window.location.search)
     const itemId = params.get("item")

@@ -26,8 +26,8 @@ service cloud.firestore {
       allow create: if isSchoolUser()
         && request.resource.data.authorEmail == request.auth.token.email;
 
-      // 조회수 증가: 인증된 사용자 누구나 (views 필드만 변경하는 경우)
-      allow update: if request.auth != null
+      // 조회수 증가: 학교 계정만 (views 필드만 변경하는 경우)
+      allow update: if isSchoolUser()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views']);
 
       // 내용 수정: 작성자 또는 관리자만

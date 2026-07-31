@@ -6,6 +6,7 @@ const { defineSecret } = require('firebase-functions/params')
 const { initializeApp } = require('firebase-admin/app')
 const { getFirestore, Timestamp } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
+const { getStorage } = require('firebase-admin/storage')
 
 initializeApp()
 
@@ -119,6 +120,14 @@ ${JSON.stringify(candidateList)}
       return
     }
 
+    // 실제 후보와 매칭되는 결과만 추려 새 문서에 기록 → 등록자 클라이언트가 모달로 표시
+    const validMatches = matches
+      .filter(m => candidates.some(c => c.id === m.id))
+      .map(m => ({ id: m.id, reason: m.reason }))
+    if (validMatches.length > 0) {
+      await event.data.ref.update({ matches: validMatches })
+    }
+
     const messaging = getMessaging()
     const newItemUrl = `https://inchang-lost-found.vercel.app/?item=${event.params.id}`
 
@@ -179,6 +188,16 @@ exports.analyzeImage = onCall(
   async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', '로그인이 필요합니다.')
     const { mimeType, base64 } = request.data
+    if (typeof mimeType !== 'string' || !mimeType.startsWith('image/')) {
+      throw new HttpsError('invalid-argument', '이미지 파일만 분석할 수 있습니다.')
+    }
+    if (typeof base64 !== 'string' || base64.length === 0) {
+      throw new HttpsError('invalid-argument', '이미지 데이터가 없습니다.')
+    }
+    // base64 4글자 ≈ 3바이트 → 약 7MB 초과 차단
+    if (base64.length > 7 * 1024 * 1024 * 4 / 3) {
+      throw new HttpsError('invalid-argument', '이미지 용량이 너무 큽니다.')
+    }
     const prompt = `이 이미지는 학교 분실물 게시판에 등록할 물건 사진입니다.
 이미지를 분석해서 아래 JSON 형식으로만 답하세요. 다른 설명은 절대 하지 마세요.
 
@@ -215,47 +234,21 @@ exports.autoExpireItems = onSchedule(
     const allDocs = [...expiredSnap.docs, ...oldDocs]
     if (allDocs.length === 0) return
 
-    const batch = db.batch()
-    allDocs.forEach((doc) => batch.update(doc.ref, { resolved: true, autoExpired: true }))
-    await batch.commit()
-  }
-)
-
-exports.findMatches = onCall(
-  { secrets: [geminiApiKey] },
-  async (request) => {
-    if (!request.auth) throw new HttpsError('unauthenticated', '로그인이 필요합니다.')
-    const { newItem, candidates } = request.data
-    if (!candidates?.length) return []
-    const typeLabel = newItem.type === 'lost' ? '분실물' : '습득물'
-    const oppositeLabel = newItem.type === 'lost' ? '습득물' : '분실물'
-    const candidateList = candidates.slice(0, 30).map(c => ({
-      id: c.id, title: c.title, category: c.category, location: c.location, description: c.description || '',
-    }))
-    const prompt = `학교 분실물 게시판에서 방금 등록된 ${typeLabel}과 기존 ${oppositeLabel} 목록을 비교해서 같은 물건일 가능성이 있는 항목들을 찾아주세요.
-
-새로 등록된 ${typeLabel}:
-제목: ${newItem.title}
-카테고리: ${newItem.category}
-위치: ${newItem.location}
-설명: ${newItem.description || '없음'}
-
-기존 ${oppositeLabel} 목록 (JSON):
-${JSON.stringify(candidateList)}
-
-카테고리, 물품 특징(색상/브랜드/종류), 위치 등이 일치하거나 유사한 항목만 선택하세요.
-전혀 관련 없는 항목은 절대 포함하지 마세요.
-
-아래 JSON 배열 형식으로만 답하세요. 매칭 항목이 없으면 빈 배열 []을 반환하세요:
-[{"id":"항목id","reason":"매칭 이유를 한국어로 한 문장"}]`
-    try {
-      const parsed = await callGemini(geminiApiKey.value(), {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' },
+    // 만료 처리하면서 더 이상 필요 없는 이미지도 정리
+    const bucket = getStorage().bucket()
+    await Promise.all(
+      allDocs.map(async (doc) => {
+        const imagePath = doc.data().imagePath
+        if (imagePath) {
+          try { await bucket.file(imagePath).delete() } catch { /* 이미 삭제됐거나 없음 */ }
+        }
       })
-      return Array.isArray(parsed) ? parsed : []
-    } catch {
-      return []
-    }
+    )
+
+    const batch = db.batch()
+    allDocs.forEach((doc) =>
+      batch.update(doc.ref, { resolved: true, autoExpired: true, image: null, imagePath: null })
+    )
+    await batch.commit()
   }
 )

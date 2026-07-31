@@ -1,3 +1,4 @@
+// Runtime: Node.js 22
 const { onDocumentCreated } = require('firebase-functions/v2/firestore')
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { beforeUserSignedIn } = require('firebase-functions/v2/identity')

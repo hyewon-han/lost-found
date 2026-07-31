@@ -44,6 +44,7 @@ export default function RegisterModal({
     date: initialData?.date ?? new Date().toISOString().split("T")[0],
     description: initialData?.description ?? "",
     contact: initialData?.contact ?? "",
+    anonymous: initialData?.anonymous ?? false,
   });
   const [storagePreset, setStoragePreset] = useState(initStoragePreset);
   const [storageCustom, setStorageCustom] = useState(initStorageCustom);
@@ -473,6 +474,28 @@ export default function RegisterModal({
                 {errors.contact && <span className="form-error">{errors.contact}</span>}
                 <span className={`char-count ${form.contact.length >= LIMITS.contact ? "char-count-max" : ""}`}>{form.contact.length}/{LIMITS.contact}</span>
               </div>
+              {form.anonymous && (
+                <p className="anon-field-hint">
+                  익명 등록 시에는 연락처에 이름·학번 등 신원이 드러나는 정보 대신, 오픈채팅 링크처럼 익명으로 연락받을 수단을 적는 것을 권장해요.
+                </p>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label className="anon-toggle">
+                <input
+                  type="checkbox"
+                  checked={form.anonymous}
+                  onChange={(e) => set("anonymous", e.target.checked)}
+                />
+                <span>익명으로 등록하기</span>
+              </label>
+              {form.anonymous && (
+                <p className="anon-notice">
+                  ⚠️ 익명으로 등록해도 학교 계정으로 작성 기록이 남아 관리자가 작성자를 확인할 수 있습니다.
+                  욕설·비방·허위 내용을 작성하면 게시글이 삭제되고 조치될 수 있어요.
+                </p>
+              )}
             </div>
           </div>
 

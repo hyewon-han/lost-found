@@ -36,6 +36,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
 
   const [comments, setComments] = useState([])
   const [commentText, setCommentText] = useState('')
+  const [commentAnonymous, setCommentAnonymous] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null)
@@ -68,6 +69,7 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
         authorEmail: currentUserEmail,
         authorName: currentUserName,
         authorPhoto: currentUserPhoto,
+        anonymous: commentAnonymous,
         createdAt: serverTimestamp(),
       })
       setCommentText('')
@@ -143,7 +145,21 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                 <span className="info-value">{contact}</span>
               </div>
             )}
-            {authorEmail && (
+            {item.anonymous ? (
+              <div className="detail-info-item">
+                <span className="info-icon"><IconUser size={16} /></span>
+                <span className="info-label">작성자</span>
+                <span className="info-value" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {(isAuthor || isAdmin) ? (
+                    <>
+                      {authorPhoto && <img src={authorPhoto} alt="" className="card-author-avatar" />}
+                      {authorName || authorEmail}
+                      <span className="anon-tag">익명</span>
+                    </>
+                  ) : '익명'}
+                </span>
+              </div>
+            ) : authorEmail && (
               <div className="detail-info-item">
                 <span className="info-icon"><IconUser size={16} /></span>
                 <span className="info-label">작성자</span>
@@ -176,17 +192,23 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
               {comments.length === 0 && (
                 <p className="comments-empty">첫 댓글을 남겨보세요</p>
               )}
-              {comments.map(c => (
+              {comments.map(c => {
+                const canSeeIdentity = c.authorEmail === currentUserEmail || isAdmin
+                const showAnon = c.anonymous && !canSeeIdentity
+                return (
                 <div key={c.id} className="comment-item">
                   <div className="comment-avatar">
-                    {c.authorPhoto
+                    {!showAnon && c.authorPhoto
                       ? <img src={c.authorPhoto} alt="" className="card-author-avatar" />
                       : <IconUser size={20} />
                     }
                   </div>
                   <div className="comment-body">
                     <div className="comment-meta">
-                      <span className="comment-author">{c.authorName || c.authorEmail}</span>
+                      <span className="comment-author">
+                        {showAnon ? '익명' : (c.authorName || c.authorEmail)}
+                        {c.anonymous && canSeeIdentity && <span className="anon-tag anon-tag-sm">익명</span>}
+                      </span>
                       <span className="comment-time">{formatTime(c.createdAt)}</span>
                     </div>
                     <p className="comment-text">{c.text}</p>
@@ -202,22 +224,33 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                     )
                   )}
                 </div>
-              ))}
+                )
+              })}
               <div ref={bottomRef} />
             </div>
             {currentUserEmail ? (
               <form className="comment-form" onSubmit={handleAddComment}>
-                <input
-                  className="comment-input"
-                  type="text"
-                  placeholder="댓글을 입력하세요"
-                  value={commentText}
-                  onChange={e => setCommentText(e.target.value)}
-                  maxLength={200}
-                />
-                <button className="comment-submit" type="submit" disabled={submitting || !commentText.trim()}>
-                  등록
-                </button>
+                <div className="comment-input-row">
+                  <input
+                    className="comment-input"
+                    type="text"
+                    placeholder="댓글을 입력하세요"
+                    value={commentText}
+                    onChange={e => setCommentText(e.target.value)}
+                    maxLength={200}
+                  />
+                  <button className="comment-submit" type="submit" disabled={submitting || !commentText.trim()}>
+                    등록
+                  </button>
+                </div>
+                <label className="comment-anon-toggle">
+                  <input
+                    type="checkbox"
+                    checked={commentAnonymous}
+                    onChange={e => setCommentAnonymous(e.target.checked)}
+                  />
+                  <span>익명으로 작성</span>
+                </label>
               </form>
             ) : (
               <button className="comment-login-prompt" onClick={onLoginRequest}>

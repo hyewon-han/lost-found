@@ -77,6 +77,12 @@ html.dark .type-option.active.found { background: #052e16; border-color: var(--c
 .image-remove-btn { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; background: rgba(0,0,0,0.55); color: white; border: none; border-radius: 50%; font-size: 12px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
 .image-remove-btn:hover { background: rgba(239,68,68,0.85); }
 
+/* === Anonymous toggle === */
+.anon-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--c-text-2); user-select: none; }
+.anon-toggle input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--c-primary); }
+.anon-notice { margin: 8px 0 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: var(--c-warning-text); background: var(--c-warning-bg); border: 1px solid var(--c-warning-border); border-radius: 8px; }
+.anon-field-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--c-warning-text-2); }
+
 @media (max-width: 640px) {
   .form-row { grid-template-columns: 1fr; }
   .form-row > * { min-width: 0; overflow: hidden; }

@@ -34,7 +34,12 @@ export default function ItemCard({ item, onClick }) {
           <span><IconCalendar size={12} color="#94a3b8" /> {date}</span>
         </div>
         <p className="card-description">{description}</p>
-        {authorEmail && (
+        {item.anonymous ? (
+          <div className="card-author">
+            <IconUser size={20} />
+            <span>익명</span>
+          </div>
+        ) : authorEmail && (
           <div className="card-author">
             {authorPhoto
               ? <img src={authorPhoto} alt="" className="card-author-avatar" />

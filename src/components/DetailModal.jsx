@@ -251,6 +251,11 @@ export default function DetailModal({ item, onClose, onResolve, onDelete, onEdit
                   />
                   <span>익명으로 작성</span>
                 </label>
+                {commentAnonymous && (
+                  <p className="comment-anon-notice">
+                    ⚠️ 익명으로 작성해도 학교 계정 기록이 남아 관리자가 작성자를 확인할 수 있습니다. 욕설·비방·허위 내용은 삭제되고 조치될 수 있어요.
+                  </p>
+                )}
               </form>
             ) : (
               <button className="comment-login-prompt" onClick={onLoginRequest}>

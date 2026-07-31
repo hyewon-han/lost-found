@@ -13,10 +13,13 @@ import RegisterModal from "./components/RegisterModal"
 import DetailModal from "./components/DetailModal"
 import FloorPlanModal from "./components/FloorPlanModal"
 import MatchModal from "./components/MatchModal"
+import WhatsNewModal from "./components/WhatsNewModal"
 import { registerFcmToken, onForegroundMessage } from "./utils/notifications"
 import { initKakao } from "./utils/kakaoShare"
 import { Toaster, toast } from "sonner"
 import "./App.css"
+
+const WHATS_NEW_KEY = "lf_whatsnew_v1_2"
 
 export default function App() {
   const { user, authError, setAuthError, logout } = useAuth()
@@ -70,6 +73,7 @@ export default function App() {
   const [showTopBtn, setShowTopBtn] = useState(false)
   const [showLogin, setShowLogin] = useState(false)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("dark") === "1")
+  const [showWhatsNew, setShowWhatsNew] = useState(() => localStorage.getItem(WHATS_NEW_KEY) !== "1")
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode)
@@ -308,6 +312,15 @@ export default function App() {
         />
       )}
 
+      {showWhatsNew && (
+        <WhatsNewModal
+          onClose={(dontShowAgain) => {
+            setShowWhatsNew(false)
+            if (dontShowAgain) localStorage.setItem(WHATS_NEW_KEY, "1")
+          }}
+        />
+      )}
+
       {showLogin && (
         <div
           className="modal-overlay modal-overlay-center"
@@ -391,7 +404,7 @@ export default function App() {
           </div>
         )}
         <div>
-          <span className="footer-name">lost-found v1.1</span>
+          <span className="footer-name">lost-found v1.2</span>
           <span className="footer-divider"> · </span>
           <a className="footer-email" href="mailto:hw1635@inchang.hs.kr">
             hw1635@inchang.hs.kr
